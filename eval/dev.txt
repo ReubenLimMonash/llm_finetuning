@@ -1,0 +1,799 @@
+@filter
+List the tag and install date of every machine that is currently under maintenance.
+SELECT mach_tag, install_dt FROM machine WHERE stat_cd = 'M' AND NOT del_flg
+
+@filter
+Show the badge number and name of current operators with skill level 5.
+SELECT badge_no, full_nm FROM operator WHERE skill_lvl = 5 AND term_dt IS NULL
+
+@filter
+Which customers are based in Germany? Give their names.
+SELECT cust_nm FROM customer WHERE country = 'Germany'
+
+@filter
+List the item number and description of all finished goods.
+SELECT item_no, item_desc FROM item WHERE item_type = 'FG' AND NOT del_flg
+
+@filter
+What are the order numbers of sales orders that are on hold?
+SELECT so_no FROM sales_order WHERE stat_cd = 'H'
+
+@filter
+List the names of suppliers rated A.
+SELECT sup_nm FROM supplier WHERE rating = 'A'
+
+@filter
+Show the work order number and planned quantity for completed production orders with priority 1.
+SELECT wo_no, qty_plan FROM production_order WHERE stat_cd = 'CP' AND priority = 1
+
+@filter
+How many purchase orders are still open?
+SELECT COUNT(*) FROM purchase_order WHERE stat_cd = 'O'
+
+@filter
+List the defect codes and descriptions with severity 3.
+SELECT defect_cd, defect_desc FROM defect_type WHERE severity = 3
+
+@filter
+How many active machines are press machines?
+SELECT COUNT(*) FROM machine WHERE mach_type = 'PRESS' AND stat_cd = 'A' AND NOT del_flg
+
+@filter
+Give the tag and ideal cycle time of CNC machines with an ideal cycle time above 60 seconds.
+SELECT mach_tag, ideal_cycle_s FROM machine WHERE mach_type = 'CNC' AND ideal_cycle_s > 60 AND NOT del_flg
+
+@filter
+Which raw materials have a standard cost below 10? Show item number and standard cost.
+SELECT item_no, std_cost FROM item WHERE item_type = 'RM' AND std_cost < 10 AND NOT del_flg
+
+@filter
+List the downtime reason codes that count as planned.
+SELECT rsn_cd FROM downtime_reason WHERE planned_flg
+
+@filter
+How many inventory lots are on QA hold?
+SELECT COUNT(*) FROM inv_lot WHERE qa_hold_flg
+
+@filter
+Show the badge number and hire date of operators hired before 2015.
+SELECT badge_no, hire_dt FROM operator WHERE hire_dt < DATE '2015-01-01'
+
+@filter
+What is the standard cost of item FG-002?
+SELECT std_cost FROM item WHERE item_no = 'FG-002'
+
+@filter
+List the order number and order date of cancelled purchase orders.
+SELECT po_no, order_dt FROM purchase_order WHERE stat_cd = 'X'
+
+@filter
+How many customers are in tier A?
+SELECT COUNT(*) FROM customer WHERE tier = 'A'
+
+@join2
+List the tag of every machine in the plant SG1 machining work center SG1-MCH.
+SELECT m.mach_tag FROM machine m JOIN work_center w ON w.wc_id = m.wc_id WHERE w.wc_cd = 'SG1-MCH' AND NOT m.del_flg
+
+@join2
+How many work centers does each plant have? Show plant code and count.
+SELECT p.plant_cd, COUNT(*) FROM plant p JOIN work_center w ON w.plant_id = p.plant_id GROUP BY p.plant_cd
+
+@join2
+Show the order number and order date of all sales orders from Apex Industrial.
+SELECT s.so_no, s.order_dt FROM sales_order s JOIN customer c ON c.cust_id = s.cust_id WHERE c.cust_nm = 'Apex Industrial'
+
+@join2
+How many purchase orders has each supplier received? Show supplier name and count, only for suppliers with at least one order.
+SELECT s.sup_nm, COUNT(*) FROM purchase_order p JOIN supplier s ON s.sup_id = p.sup_id GROUP BY s.sup_nm
+
+@join2
+What is the total capacity in hours per day of the work centers at each plant? Show plant name and hours.
+SELECT p.plant_nm, SUM(w.cap_hrs_day) FROM plant p JOIN work_center w ON w.plant_id = p.plant_id GROUP BY p.plant_nm
+
+@join2
+List the lot number and quantity on hand of lots of item RM-002 that still have stock.
+SELECT l.lot_no, l.qty_on_hand FROM inv_lot l JOIN item i ON i.item_id = l.item_id WHERE i.item_no = 'RM-002' AND l.qty_on_hand > 0
+
+@join2
+How many downtime events has each reason had? Show reason description and count, only for reasons that occurred.
+SELECT r.rsn_desc, COUNT(*) FROM downtime_event d JOIN downtime_reason r ON r.rsn_cd = d.rsn_cd GROUP BY r.rsn_desc
+
+@join2
+Show the work order number and planned end date of in-progress production orders for item FG-001.
+SELECT w.wo_no, w.plan_end_dt FROM production_order w JOIN item i ON i.item_id = w.item_id WHERE i.item_no = 'FG-001' AND w.stat_cd = 'IP'
+
+@join2
+What is the total maintenance cost for each machine tag, counting only machines that have a recorded cost?
+SELECT m.mach_tag, SUM(o.cost) FROM maintenance_order o JOIN machine m ON m.mach_id = o.mach_id WHERE o.cost IS NOT NULL GROUP BY m.mach_tag
+
+@join2
+How many current operators are on each default shift? Show shift code and count.
+SELECT s.shift_cd, COUNT(*) FROM operator o JOIN shift s ON s.shift_id = o.default_shift_id WHERE o.term_dt IS NULL GROUP BY s.shift_cd
+
+@join2
+What is the total quantity ordered on sales order lines for each finished good? Show item number and quantity, leaving out cancelled orders.
+SELECT i.item_no, SUM(l.qty) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id JOIN item i ON i.item_id = l.item_id WHERE s.stat_cd <> 'X' GROUP BY i.item_no
+
+@join2
+List each routing step of item SA-001 with its sequence number, operation and work center code.
+SELECT r.op_seq, r.op_desc, w.wc_cd FROM routing_op r JOIN item i ON i.item_id = r.item_id JOIN work_center w ON w.wc_id = r.wc_id WHERE i.item_no = 'SA-001'
+
+@join2
+How many inspections did each result code record for inspections done by operator B1005?
+SELECT i.result_cd, COUNT(*) FROM inspection i JOIN operator o ON o.op_id = i.inspector_id WHERE o.badge_no = 'B1005' GROUP BY i.result_cd
+
+@join2
+Show the total good quantity produced on each shift, by shift code.
+SELECT s.shift_cd, SUM(r.qty_good) FROM production_run r JOIN shift s ON s.shift_id = r.shift_id GROUP BY s.shift_cd
+
+@join2
+What is the total defect quantity for each defect description that has been found?
+SELECT t.defect_desc, SUM(d.qty) FROM inspection_defect d JOIN defect_type t ON t.defect_cd = d.defect_cd GROUP BY t.defect_desc
+
+@join2
+How many current operators does each plant have? Show plant code and count.
+SELECT p.plant_cd, COUNT(*) FROM operator o JOIN plant p ON p.plant_id = o.plant_id WHERE o.term_dt IS NULL GROUP BY p.plant_cd
+
+@join2
+List the purchase order number and due date of every order line for item RM-006.
+SELECT p.po_no, l.due_dt FROM purchase_order_line l JOIN purchase_order p ON p.po_id = l.po_id JOIN item i ON i.item_id = l.item_id WHERE i.item_no = 'RM-006'
+
+@join2
+Which machine tags are down right now? Show the tag and when the downtime started.
+SELECT m.mach_tag, d.start_ts FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id WHERE d.end_ts IS NULL
+
+@join4
+List the distinct names of operators who have run a CNC machine at plant DE1. Show name and badge number.
+SELECT DISTINCT o.full_nm, o.badge_no FROM production_run r JOIN operator o ON o.op_id = r.op_id JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE m.mach_type = 'CNC' AND p.plant_cd = 'DE1'
+
+@join4
+What is the total good quantity produced by each plant, based on the plant of the machine used? Show plant code and quantity.
+SELECT p.plant_cd, SUM(r.qty_good) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id GROUP BY p.plant_cd
+
+@join4
+Which customers have production orders in progress linked to their sales orders? Show distinct customer names.
+SELECT DISTINCT c.cust_nm FROM production_order w JOIN sales_order s ON s.so_id = w.so_id JOIN customer c ON c.cust_id = s.cust_id WHERE w.stat_cd = 'IP'
+
+@join4
+Show the total defect quantity for each machine type.
+SELECT m.mach_type, SUM(d.qty) FROM inspection_defect d JOIN inspection i ON i.insp_id = d.insp_id JOIN production_run r ON r.run_id = i.run_id JOIN machine m ON m.mach_id = r.mach_id GROUP BY m.mach_type
+
+@join4
+For each supplier country, what is the total quantity rejected on goods receipts?
+SELECT s.country, SUM(g.qty_rej) FROM goods_receipt g JOIN purchase_order p ON p.po_id = g.po_id JOIN supplier s ON s.sup_id = p.sup_id GROUP BY s.country
+
+@join4
+How many failed inspections were there for each finished good or subassembly? Show item number and count.
+SELECT it.item_no, COUNT(*) FROM inspection i JOIN production_run r ON r.run_id = i.run_id JOIN production_order w ON w.wo_id = r.wo_id JOIN item it ON it.item_id = w.item_id WHERE i.result_cd = 'F' GROUP BY it.item_no
+
+@join4
+List the distinct item numbers ordered by customers in Japan.
+SELECT DISTINCT i.item_no FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id JOIN customer c ON c.cust_id = s.cust_id JOIN item i ON i.item_id = l.item_id WHERE c.country = 'Japan'
+
+@join4
+What is the total downtime event count for each plant code and reason code combination involving code BRK or ELC?
+SELECT p.plant_cd, d.rsn_cd, COUNT(*) FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE d.rsn_cd IN ('BRK', 'ELC') GROUP BY p.plant_cd, d.rsn_cd
+
+@join4
+Which distinct defect codes have been found on production of item FG-003?
+SELECT DISTINCT d.defect_cd FROM inspection_defect d JOIN inspection i ON i.insp_id = d.insp_id JOIN production_run r ON r.run_id = i.run_id JOIN production_order w ON w.wo_id = r.wo_id JOIN item it ON it.item_id = w.item_id WHERE it.item_no = 'FG-003'
+
+@join4
+Show the total scrap quantity by work center description and shift code.
+SELECT w.wc_desc, s.shift_cd, SUM(r.qty_scrap) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN shift s ON s.shift_id = r.shift_id GROUP BY w.wc_desc, s.shift_cd
+
+@join4
+For each supplier name, how much raw material value was ordered by plant SG1, using quantity times unit price and leaving out cancelled purchase orders?
+SELECT s.sup_nm, SUM(l.qty_ord * l.unit_price) FROM purchase_order_line l JOIN purchase_order p ON p.po_id = l.po_id JOIN supplier s ON s.sup_id = p.sup_id JOIN plant pl ON pl.plant_id = p.plant_id WHERE pl.plant_cd = 'SG1' AND p.stat_cd <> 'X' GROUP BY s.sup_nm
+
+@join4
+List the work order numbers for Falcon Aerospace's sales orders together with the sales order number.
+SELECT w.wo_no, s.so_no FROM production_order w JOIN sales_order s ON s.so_id = w.so_id JOIN customer c ON c.cust_id = s.cust_id WHERE c.cust_nm = 'Falcon Aerospace'
+
+@join4
+How many production runs did operators on the night default shift perform at each plant of the operator? Show plant code and count.
+SELECT p.plant_cd, COUNT(*) FROM production_run r JOIN operator o ON o.op_id = r.op_id JOIN shift s ON s.shift_id = o.default_shift_id JOIN plant p ON p.plant_id = o.plant_id WHERE s.shift_cd = 'N' GROUP BY p.plant_cd
+
+@join4
+Show each customer tier with the total good quantity produced for production orders linked to that tier.
+SELECT c.tier, SUM(r.qty_good) FROM production_run r JOIN production_order w ON w.wo_id = r.wo_id JOIN sales_order s ON s.so_id = w.so_id JOIN customer c ON c.cust_id = s.cust_id GROUP BY c.tier
+
+@join4
+Which technicians (badge number) have done corrective maintenance on machines at plant MY1?
+SELECT DISTINCT o.badge_no FROM maintenance_order mo JOIN operator o ON o.op_id = mo.tech_op_id JOIN machine m ON m.mach_id = mo.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE mo.mo_type = 'CM' AND mo.done_dt IS NOT NULL AND p.plant_cd = 'MY1'
+
+@join4
+What is the total sample quantity inspected for each work center code at plant SG1?
+SELECT w.wc_cd, SUM(i.sample_qty) FROM inspection i JOIN production_run r ON r.run_id = i.run_id JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE p.plant_cd = 'SG1' GROUP BY w.wc_cd
+
+@join4
+For issue transactions, what total quantity (as a positive number) was issued to production orders of each finished good? Show item number and quantity.
+SELECT it.item_no, -SUM(t.qty) FROM inv_txn t JOIN production_order w ON w.wo_id = t.wo_id JOIN item it ON it.item_id = w.item_id WHERE t.txn_type = 'ISS' AND it.item_type = 'FG' GROUP BY it.item_no
+
+@having
+Which suppliers have more than 15 purchase orders? Show name and order count.
+SELECT s.sup_nm, COUNT(*) FROM purchase_order p JOIN supplier s ON s.sup_id = p.sup_id GROUP BY s.sup_nm HAVING COUNT(*) > 15
+
+@having
+Which customers have placed more than 20 sales orders? Show customer name and count.
+SELECT c.cust_nm, COUNT(*) FROM sales_order s JOIN customer c ON c.cust_id = s.cust_id GROUP BY c.cust_nm HAVING COUNT(*) > 20
+
+@having
+Which machines had more than 30 downtime events? Show tag and count.
+SELECT m.mach_tag, COUNT(*) FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id GROUP BY m.mach_tag HAVING COUNT(*) > 30
+
+@having
+Which operators have run more than 25 production runs? Show badge number and run count.
+SELECT o.badge_no, COUNT(*) FROM production_run r JOIN operator o ON o.op_id = r.op_id GROUP BY o.badge_no HAVING COUNT(*) > 25
+
+@having
+Which finished goods or subassemblies have a total planned production quantity above 5000, ignoring cancelled orders? Show item number and total.
+SELECT i.item_no, SUM(w.qty_plan) FROM production_order w JOIN item i ON i.item_id = w.item_id WHERE w.stat_cd <> 'CN' GROUP BY i.item_no HAVING SUM(w.qty_plan) > 5000
+
+@having
+Which sales orders have 4 lines? Show the order number.
+SELECT s.so_no FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id GROUP BY s.so_no HAVING COUNT(*) = 4
+
+@having
+Which defect codes have a total quantity above 80? Show code and total.
+SELECT defect_cd, SUM(qty) FROM inspection_defect GROUP BY defect_cd HAVING SUM(qty) > 80
+
+@having
+Which machines have a total maintenance cost above 15000? Show tag and total cost.
+SELECT m.mach_tag, SUM(o.cost) FROM maintenance_order o JOIN machine m ON m.mach_id = o.mach_id GROUP BY m.mach_tag HAVING SUM(o.cost) > 15000
+
+@having
+Which items have more than 20 inventory lots? Show item number and lot count.
+SELECT i.item_no, COUNT(*) FROM inv_lot l JOIN item i ON i.item_id = l.item_id GROUP BY i.item_no HAVING COUNT(*) > 20
+
+@having
+Which work centers have average machine ideal cycle time over 70 seconds? Show work center code and the average.
+SELECT w.wc_cd, AVG(m.ideal_cycle_s) FROM machine m JOIN work_center w ON w.wc_id = m.wc_id WHERE NOT m.del_flg GROUP BY w.wc_cd HAVING AVG(m.ideal_cycle_s) > 70
+
+@having
+Which work orders have more than 3 production runs? Show work order number and count.
+SELECT w.wo_no, COUNT(*) FROM production_run r JOIN production_order w ON w.wo_id = r.wo_id GROUP BY w.wo_no HAVING COUNT(*) > 3
+
+@having
+Which customer countries have total revenue above 1500000? Show country and revenue.
+SELECT c.country, SUM(l.qty * l.unit_price) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id JOIN customer c ON c.cust_id = s.cust_id WHERE s.stat_cd <> 'X' GROUP BY c.country HAVING SUM(l.qty * l.unit_price) > 1500000
+
+@having
+Which suppliers have had more than 3 goods receipts with rejected quantity? Show name and number of such receipts.
+SELECT s.sup_nm, COUNT(*) FROM goods_receipt g JOIN purchase_order p ON p.po_id = g.po_id JOIN supplier s ON s.sup_id = p.sup_id WHERE g.qty_rej > 0 GROUP BY s.sup_nm HAVING COUNT(*) > 3
+
+@having
+Which machine types have more than 200 production runs? Show type and count.
+SELECT m.mach_type, COUNT(*) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id GROUP BY m.mach_type HAVING COUNT(*) > 200
+
+@having
+Which parent items have at least 6 lines in their current BOM? Show item number and line count.
+SELECT i.item_no, COUNT(*) FROM bom b JOIN item i ON i.item_id = b.parent_item_id WHERE b.eff_to IS NULL GROUP BY i.item_no HAVING COUNT(*) >= 6
+
+@having
+Which operators have performed fewer than 8 inspections but at least one? Show badge number and count.
+SELECT o.badge_no, COUNT(*) FROM inspection i JOIN operator o ON o.op_id = i.inspector_id GROUP BY o.badge_no HAVING COUNT(*) < 8
+
+@having
+Which reason codes account for more than 2000 minutes of finished downtime? Show code and minutes.
+SELECT rsn_cd, SUM(EXTRACT(EPOCH FROM (end_ts - start_ts))) / 60 FROM downtime_event WHERE end_ts IS NOT NULL GROUP BY rsn_cd HAVING SUM(EXTRACT(EPOCH FROM (end_ts - start_ts))) / 60 > 2000
+
+@having
+Which plants have more than 100 completed production orders? Show plant code and count.
+SELECT p.plant_cd, COUNT(*) FROM production_order w JOIN plant p ON p.plant_id = w.plant_id WHERE w.stat_cd = 'CP' GROUP BY p.plant_cd HAVING COUNT(*) > 100
+
+@date
+How many sales orders were placed last month?
+SELECT COUNT(*) FROM sales_order WHERE order_dt >= DATE '2026-05-01' AND order_dt < DATE '2026-06-01'
+
+@date
+What was the total good quantity produced in the last 7 days?
+SELECT SUM(qty_good) FROM production_run WHERE prod_dt > DATE '2026-06-30' - 7
+
+@date
+How much scrap was produced on the night shift in June 2026?
+SELECT SUM(r.qty_scrap) FROM production_run r JOIN shift s ON s.shift_id = r.shift_id WHERE s.shift_cd = 'N' AND r.prod_dt BETWEEN DATE '2026-06-01' AND DATE '2026-06-30'
+
+@date ordered
+Show the total good quantity per month in 2026, with the month as its first day, oldest first.
+SELECT date_trunc('month', prod_dt)::date AS m, SUM(qty_good) FROM production_run WHERE prod_dt >= DATE '2026-01-01' GROUP BY m ORDER BY m
+
+@date ordered
+How many downtime events started in each month of the first quarter of 2026? Show month number and count, in month order.
+SELECT EXTRACT(MONTH FROM start_ts) AS m, COUNT(*) FROM downtime_event WHERE start_ts >= TIMESTAMP '2026-01-01' AND start_ts < TIMESTAMP '2026-04-01' GROUP BY m ORDER BY m
+
+@date
+Which completed production orders finished after their planned end date in the last 60 days? Show work order number.
+SELECT wo_no FROM production_order WHERE stat_cd = 'CP' AND act_end_ts::date > plan_end_dt AND act_end_ts::date > DATE '2026-06-30' - 60
+
+@date
+How many preventive maintenance orders are scheduled in the 30 days after today?
+SELECT COUNT(*) FROM maintenance_order WHERE mo_type = 'PM' AND sched_dt > DATE '2026-06-30' AND sched_dt <= DATE '2026-06-30' + 30
+
+@date
+List the lot numbers that expire within the next 90 days and still have stock.
+SELECT lot_no FROM inv_lot WHERE exp_dt >= DATE '2026-06-30' AND exp_dt <= DATE '2026-06-30' + 90 AND qty_on_hand > 0
+
+@date
+How many operators were hired in each year since 2022? Show year and count.
+SELECT EXTRACT(YEAR FROM hire_dt), COUNT(*) FROM operator WHERE hire_dt >= DATE '2022-01-01' GROUP BY 1
+
+@date
+What is the average number of days from order date to requested date for sales orders placed this year?
+SELECT AVG(req_dt - order_dt) FROM sales_order WHERE order_dt >= DATE '2026-01-01'
+
+@date
+How many production runs started before midnight but ended on a later calendar day in April 2026, going by production date?
+SELECT COUNT(*) FROM production_run WHERE prod_dt >= DATE '2026-04-01' AND prod_dt < DATE '2026-05-01' AND end_ts::date > start_ts::date
+
+@date
+Which goods were received in the last 14 days? Show distinct item numbers.
+SELECT DISTINCT i.item_no FROM goods_receipt g JOIN purchase_order_line l ON l.po_id = g.po_id AND l.line_no = g.line_no JOIN item i ON i.item_id = l.item_id WHERE g.recv_dt > DATE '2026-06-30' - 14
+
+@date
+What is the total revenue of sales orders placed in the second half of 2025?
+SELECT SUM(l.qty * l.unit_price) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE s.stat_cd <> 'X' AND s.order_dt BETWEEN DATE '2025-07-01' AND DATE '2025-12-31'
+
+@date
+How many inspections were done on a Saturday or Sunday this month?
+SELECT COUNT(*) FROM inspection WHERE insp_ts >= TIMESTAMP '2026-06-01' AND insp_ts < TIMESTAMP '2026-07-01' AND EXTRACT(ISODOW FROM insp_ts) IN (6, 7)
+
+@date
+Which operators have left the company since 1 September 2025? Show badge number and leaving date.
+SELECT badge_no, term_dt FROM operator WHERE term_dt >= DATE '2025-09-01'
+
+@date
+How many purchase order lines were due in May 2026 but had their first receipt after the due date?
+SELECT COUNT(*) FROM purchase_order_line l WHERE l.due_dt >= DATE '2026-05-01' AND l.due_dt < DATE '2026-06-01' AND (SELECT MIN(g.recv_dt) FROM goods_receipt g WHERE g.po_id = l.po_id AND g.line_no = l.line_no) > l.due_dt
+
+@date
+What is the longest finished downtime in minutes during the last 30 days?
+SELECT MAX(EXTRACT(EPOCH FROM (end_ts - start_ts)) / 60) FROM downtime_event WHERE end_ts IS NOT NULL AND start_ts >= TIMESTAMP '2026-06-01'
+
+@date ordered
+Show quarterly revenue for 2026 as quarter number and revenue, in quarter order, by order date.
+SELECT EXTRACT(QUARTER FROM s.order_dt) AS q, SUM(l.qty * l.unit_price) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE s.stat_cd <> 'X' AND s.order_dt >= DATE '2026-01-01' GROUP BY q ORDER BY q
+
+@subquery
+Which customers have never placed a sales order? Give their names.
+SELECT c.cust_nm FROM customer c WHERE NOT EXISTS (SELECT 1 FROM sales_order s WHERE s.cust_id = c.cust_id)
+
+@subquery
+List items whose standard cost is above the average standard cost of items of the same type. Show item number.
+SELECT i.item_no FROM item i WHERE NOT i.del_flg AND i.std_cost > (SELECT AVG(x.std_cost) FROM item x WHERE x.item_type = i.item_type AND NOT x.del_flg)
+
+@subquery
+Which active machines have had no corrective maintenance order? Show tags.
+SELECT mach_tag FROM machine m WHERE m.stat_cd = 'A' AND NOT m.del_flg AND m.mach_id NOT IN (SELECT mach_id FROM maintenance_order WHERE mo_type = 'CM')
+
+@subquery
+Which operator has the most production runs? Show the badge number and run count, breaking ties by badge number.
+SELECT o.badge_no, COUNT(*) AS n FROM production_run r JOIN operator o ON o.op_id = r.op_id GROUP BY o.badge_no ORDER BY n DESC, o.badge_no LIMIT 1
+
+@subquery
+Which suppliers have a reject rate above the overall reject rate? Show names.
+SELECT s.sup_nm FROM supplier s JOIN purchase_order p ON p.sup_id = s.sup_id JOIN goods_receipt g ON g.po_id = p.po_id GROUP BY s.sup_nm HAVING SUM(g.qty_rej) / SUM(g.qty_recv) > (SELECT SUM(qty_rej) / SUM(qty_recv) FROM goods_receipt)
+
+@subquery
+How many work orders have no production run at all?
+SELECT COUNT(*) FROM production_order w WHERE NOT EXISTS (SELECT 1 FROM production_run r WHERE r.wo_id = w.wo_id)
+
+@subquery
+Which machines have more downtime events than the average machine with downtime? Show tag and count.
+WITH c AS (SELECT mach_id, COUNT(*) AS n FROM downtime_event GROUP BY mach_id) SELECT m.mach_tag, c.n FROM c JOIN machine m ON m.mach_id = c.mach_id WHERE c.n > (SELECT AVG(n) FROM c)
+
+@subquery
+What is the order number of the sales order with the highest total value, leaving out cancelled orders?
+SELECT s.so_no FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id WHERE s.stat_cd <> 'X' GROUP BY s.so_no ORDER BY SUM(l.qty * l.unit_price) DESC, s.so_no LIMIT 1
+
+@subquery
+Which open sales orders have not had any line shipped yet? Show order numbers.
+SELECT s.so_no FROM sales_order s WHERE s.stat_cd = 'O' AND NOT EXISTS (SELECT 1 FROM sales_order_line l WHERE l.so_id = s.so_id AND l.ship_dt IS NOT NULL)
+
+@subquery
+How many inspections found more than one defect type?
+SELECT COUNT(*) FROM (SELECT insp_id FROM inspection_defect GROUP BY insp_id HAVING COUNT(*) > 1) x
+
+@subquery
+What is the average number of lines per sales order?
+SELECT AVG(n) FROM (SELECT so_id, COUNT(*) AS n FROM sales_order_line GROUP BY so_id) x
+
+@subquery
+Which operators have inspected runs that they operated themselves? Show distinct badge numbers.
+SELECT DISTINCT o.badge_no FROM inspection i JOIN production_run r ON r.run_id = i.run_id JOIN operator o ON o.op_id = i.inspector_id WHERE r.op_id = i.inspector_id
+
+@subquery
+Which work center has the highest total finished downtime? Show its code and total minutes.
+WITH t AS (SELECT w.wc_cd, SUM(EXTRACT(EPOCH FROM (d.end_ts - d.start_ts))) / 60 AS mins FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id JOIN work_center w ON w.wc_id = m.wc_id WHERE d.end_ts IS NOT NULL GROUP BY w.wc_cd) SELECT wc_cd, mins FROM t ORDER BY mins DESC, wc_cd LIMIT 1
+
+@subquery
+How many customers have revenue above the average revenue per ordering customer?
+WITH r AS (SELECT s.cust_id, SUM(l.qty * l.unit_price) AS v FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id WHERE s.stat_cd <> 'X' GROUP BY s.cust_id) SELECT COUNT(*) FROM r WHERE v > (SELECT AVG(v) FROM r)
+
+@subquery
+How many raw materials appear in no current BOM?
+SELECT COUNT(*) FROM item i WHERE i.item_type = 'RM' AND NOT i.del_flg AND NOT EXISTS (SELECT 1 FROM bom b WHERE b.comp_item_id = i.item_id AND b.eff_to IS NULL)
+
+@subquery
+For each plant code, which machine tag produced the most good units? Show plant code, tag and quantity.
+WITH t AS (SELECT p.plant_cd, m.mach_tag, SUM(r.qty_good) AS q FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id GROUP BY p.plant_cd, m.mach_tag) SELECT plant_cd, mach_tag, q FROM t WHERE q = (SELECT MAX(x.q) FROM t x WHERE x.plant_cd = t.plant_cd)
+
+@subquery
+What share of sales orders contain item FG-001? Give a fraction of all orders.
+SELECT COUNT(DISTINCT l.so_id) FILTER (WHERE i.item_no = 'FG-001')::numeric / COUNT(DISTINCT l.so_id) FROM sales_order_line l JOIN item i ON i.item_id = l.item_id
+
+@subquery
+Which purchase orders have at least one line with nothing received, among open orders? Show order numbers.
+SELECT p.po_no FROM purchase_order p WHERE p.stat_cd = 'O' AND EXISTS (SELECT 1 FROM purchase_order_line l WHERE l.po_id = p.po_id AND NOT EXISTS (SELECT 1 FROM goods_receipt g WHERE g.po_id = l.po_id AND g.line_no = l.line_no))
+
+@window ordered
+Rank plants by total good quantity, counted by the plant of the machine used, highest first. Show plant code, quantity and rank.
+SELECT p.plant_cd, SUM(r.qty_good) AS q, RANK() OVER (ORDER BY SUM(r.qty_good) DESC) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id GROUP BY p.plant_cd ORDER BY q DESC
+
+@window ordered
+Show monthly revenue for 2026 by order date with a running total. Columns: month number, revenue, running total; in month order.
+WITH t AS (SELECT EXTRACT(MONTH FROM s.order_dt) AS m, SUM(l.qty * l.unit_price) AS v FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id WHERE s.stat_cd <> 'X' AND s.order_dt >= DATE '2026-01-01' GROUP BY m) SELECT m, v, SUM(v) OVER (ORDER BY m) FROM t ORDER BY m
+
+@window
+For each customer, show the customer name, order number and order date of their most recent sales order, breaking ties by the higher order number.
+SELECT cust_nm, so_no, order_dt FROM (SELECT c.cust_nm, s.so_no, s.order_dt, ROW_NUMBER() OVER (PARTITION BY c.cust_id ORDER BY s.order_dt DESC, s.so_no DESC) AS rn FROM sales_order s JOIN customer c ON c.cust_id = s.cust_id) x WHERE rn = 1
+
+@window ordered
+List the top 3 machines by total scrap. Show tag and scrap, highest first, ties by tag.
+SELECT m.mach_tag, SUM(r.qty_scrap) AS s FROM production_run r JOIN machine m ON m.mach_id = r.mach_id GROUP BY m.mach_tag ORDER BY s DESC, m.mach_tag LIMIT 3
+
+@window
+For each machine type, show the two machines with the most downtime events, with type, tag and count. Break ties by tag.
+SELECT mach_type, mach_tag, n FROM (SELECT m.mach_type, m.mach_tag, COUNT(*) AS n, ROW_NUMBER() OVER (PARTITION BY m.mach_type ORDER BY COUNT(*) DESC, m.mach_tag) AS rn FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id GROUP BY m.mach_type, m.mach_tag) x WHERE rn <= 2
+
+@window ordered
+Show monthly good quantity for 2026 with the change from the previous month. Columns: month number, quantity, change; in month order, with null change for January.
+WITH t AS (SELECT EXTRACT(MONTH FROM prod_dt) AS m, SUM(qty_good) AS q FROM production_run WHERE prod_dt >= DATE '2026-01-01' GROUP BY m) SELECT m, q, q - LAG(q) OVER (ORDER BY m) FROM t ORDER BY m
+
+@window
+What share of total revenue does each customer contribute? Show customer name and fraction.
+SELECT c.cust_nm, SUM(l.qty * l.unit_price) / SUM(SUM(l.qty * l.unit_price)) OVER () FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id JOIN customer c ON c.cust_id = s.cust_id WHERE s.stat_cd <> 'X' GROUP BY c.cust_nm
+
+@window
+For each supplier, show the name, purchase order number and date of their first purchase order, ties by order number.
+SELECT sup_nm, po_no, order_dt FROM (SELECT s.sup_nm, p.po_no, p.order_dt, ROW_NUMBER() OVER (PARTITION BY s.sup_id ORDER BY p.order_dt, p.po_no) AS rn FROM purchase_order p JOIN supplier s ON s.sup_id = p.sup_id) x WHERE rn = 1
+
+@window ordered
+For machine CNC-01, list each finished downtime event's start time and the hours since the previous event ended, null for the first, in start order.
+SELECT d.start_ts, EXTRACT(EPOCH FROM (d.start_ts - LAG(d.end_ts) OVER (ORDER BY d.start_ts))) / 3600 FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id WHERE m.mach_tag = 'CNC-01' AND d.end_ts IS NOT NULL ORDER BY d.start_ts
+
+@window ordered
+Show the 5 operators with the most good units. Columns: badge number, units; highest first, ties by badge.
+SELECT o.badge_no, SUM(r.qty_good) AS q FROM production_run r JOIN operator o ON o.op_id = r.op_id GROUP BY o.badge_no ORDER BY q DESC, o.badge_no LIMIT 5
+
+@window
+For each shift code, show the production date with the highest total good quantity and that quantity, ties by earliest date.
+SELECT shift_cd, prod_dt, q FROM (SELECT s.shift_cd, r.prod_dt, SUM(r.qty_good) AS q, ROW_NUMBER() OVER (PARTITION BY s.shift_cd ORDER BY SUM(r.qty_good) DESC, r.prod_dt) AS rn FROM production_run r JOIN shift s ON s.shift_id = r.shift_id GROUP BY s.shift_cd, r.prod_dt) x WHERE rn = 1
+
+@window ordered
+Show the running total of maintenance cost for machine PRESS-01 by done date. Columns: done date, cost, running total, ordered by done date then order id.
+SELECT o.done_dt, o.cost, SUM(o.cost) OVER (ORDER BY o.done_dt, o.mo_id) FROM maintenance_order o JOIN machine m ON m.mach_id = o.mach_id WHERE m.mach_tag = 'PRESS-01' AND o.done_dt IS NOT NULL ORDER BY o.done_dt, o.mo_id
+
+@window
+Rank finished goods by revenue within each customer tier. Show tier, item number, revenue and rank.
+SELECT c.tier, i.item_no, SUM(l.qty * l.unit_price), RANK() OVER (PARTITION BY c.tier ORDER BY SUM(l.qty * l.unit_price) DESC) FROM sales_order s JOIN sales_order_line l ON l.so_id = s.so_id JOIN customer c ON c.cust_id = s.cust_id JOIN item i ON i.item_id = l.item_id WHERE s.stat_cd <> 'X' GROUP BY c.tier, i.item_no
+
+@window ordered
+Show the 7-day moving average of daily good quantity over production days in June 2026. Columns: date, quantity, average of that day and the 6 previous production days within June, in date order.
+WITH t AS (SELECT prod_dt, SUM(qty_good) AS q FROM production_run WHERE prod_dt >= DATE '2026-06-01' GROUP BY prod_dt) SELECT prod_dt, q, AVG(q) OVER (ORDER BY prod_dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM t ORDER BY prod_dt
+
+@window
+Which single defect code is the most common (by quantity) for each machine type? Show type, code and quantity, ties by code.
+SELECT mach_type, defect_cd, q FROM (SELECT m.mach_type, d.defect_cd, SUM(d.qty) AS q, ROW_NUMBER() OVER (PARTITION BY m.mach_type ORDER BY SUM(d.qty) DESC, d.defect_cd) AS rn FROM inspection_defect d JOIN inspection i ON i.insp_id = d.insp_id JOIN production_run r ON r.run_id = i.run_id JOIN machine m ON m.mach_id = r.mach_id GROUP BY m.mach_type, d.defect_cd) x WHERE rn = 1
+
+@window
+For each work center at plant SG1, show the machine tag, its total good quantity and its fraction of the work center's total, with the work center code.
+SELECT w.wc_cd, m.mach_tag, SUM(r.qty_good), SUM(r.qty_good)::numeric / SUM(SUM(r.qty_good)) OVER (PARTITION BY w.wc_cd) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE p.plant_cd = 'SG1' GROUP BY w.wc_cd, m.mach_tag
+
+@window
+For each item with stock, show the item number and lot number of its oldest lot that still has quantity on hand, ties by lot number.
+SELECT item_no, lot_no FROM (SELECT i.item_no, l.lot_no, ROW_NUMBER() OVER (PARTITION BY i.item_id ORDER BY l.mfg_dt, l.lot_no) AS rn FROM inv_lot l JOIN item i ON i.item_id = l.item_id WHERE l.qty_on_hand > 0) x WHERE rn = 1
+
+@window
+How many days passed between consecutive sales orders of Lumen Rail on average?
+SELECT AVG(gap) FROM (SELECT s.order_dt - LAG(s.order_dt) OVER (ORDER BY s.order_dt) AS gap FROM sales_order s JOIN customer c ON c.cust_id = s.cust_id WHERE c.cust_nm = 'Lumen Rail') x
+
+@bom
+List the direct components of item FG-001 in the current BOM with component item number, quantity per unit and unit.
+SELECT c.item_no, b.qty_per, b.uom_cd FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE p.item_no = 'FG-001' AND b.eff_to IS NULL
+
+@bom
+Which items directly use RM-004 in their current BOM? Show parent item numbers.
+SELECT p.item_no FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE c.item_no = 'RM-004' AND b.eff_to IS NULL
+
+@bom
+List every distinct component, at any depth, of item FG-002 in the current BOM. Show item numbers only.
+WITH RECURSIVE t AS (SELECT b.comp_item_id AS id FROM bom b JOIN item p ON p.item_id = b.parent_item_id WHERE p.item_no = 'FG-002' AND b.eff_to IS NULL UNION SELECT b.comp_item_id FROM bom b JOIN t ON b.parent_item_id = t.id WHERE b.eff_to IS NULL) SELECT i.item_no FROM t JOIN item i ON i.item_id = t.id
+
+@bom
+Which finished goods contain RM-005 at any level of the current BOM? Show item numbers only.
+WITH RECURSIVE u AS (SELECT b.parent_item_id AS id FROM bom b JOIN item c ON c.item_id = b.comp_item_id WHERE c.item_no = 'RM-005' AND b.eff_to IS NULL UNION SELECT b.parent_item_id FROM bom b JOIN u ON b.comp_item_id = u.id WHERE b.eff_to IS NULL) SELECT i.item_no FROM u JOIN item i ON i.item_id = u.id WHERE i.item_type = 'FG'
+
+@bom
+How many distinct raw materials does FG-003 need across all levels of the current BOM?
+WITH RECURSIVE t AS (SELECT b.comp_item_id AS id FROM bom b JOIN item p ON p.item_id = b.parent_item_id WHERE p.item_no = 'FG-003' AND b.eff_to IS NULL UNION SELECT b.comp_item_id FROM bom b JOIN t ON b.parent_item_id = t.id WHERE b.eff_to IS NULL) SELECT COUNT(*) FROM t JOIN item i ON i.item_id = t.id WHERE i.item_type = 'RM'
+
+@bom
+How many direct current components does each subassembly have? Show item number and count.
+SELECT p.item_no, COUNT(*) FROM bom b JOIN item p ON p.item_id = b.parent_item_id WHERE p.item_type = 'SA' AND b.eff_to IS NULL GROUP BY p.item_no
+
+@bom
+Which BOM lines have been superseded? Show parent item number, component item number and end date.
+SELECT p.item_no, c.item_no, b.eff_to FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE b.eff_to IS NOT NULL
+
+@bom
+For one unit of SA-002, how much of each direct current component is needed in the component's base unit, including the scrap allowance? Show component number and quantity.
+SELECT c.item_no, b.qty_per * u.to_base_factor * (1 + b.scrap_pct / 100) FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id JOIN uom u ON u.uom_cd = b.uom_cd WHERE p.item_no = 'SA-002' AND b.eff_to IS NULL
+
+@bom
+What is the direct material cost of one FG-004, summing each direct current component's quantity in base units times its standard cost, ignoring scrap?
+SELECT SUM(b.qty_per * u.to_base_factor * c.std_cost) FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id JOIN uom u ON u.uom_cd = b.uom_cd WHERE p.item_no = 'FG-004' AND b.eff_to IS NULL
+
+@bom
+Which subassemblies contain another subassembly in the current BOM? Show parent and child item numbers.
+SELECT p.item_no, c.item_no FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE p.item_type = 'SA' AND c.item_type = 'SA' AND b.eff_to IS NULL
+
+@bom
+What is the maximum depth of the current BOM under FG-001? A direct component is depth 1.
+WITH RECURSIVE t AS (SELECT b.comp_item_id AS id, 1 AS d FROM bom b JOIN item p ON p.item_id = b.parent_item_id WHERE p.item_no = 'FG-001' AND b.eff_to IS NULL UNION ALL SELECT b.comp_item_id, t.d + 1 FROM bom b JOIN t ON b.parent_item_id = t.id WHERE b.eff_to IS NULL) SELECT MAX(d) FROM t
+
+@bom
+Which components are shared by both FG-005 and FG-006 as direct current components? Show item numbers.
+SELECT c.item_no FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE p.item_no IN ('FG-005', 'FG-006') AND b.eff_to IS NULL GROUP BY c.item_no HAVING COUNT(DISTINCT p.item_no) = 2
+
+@bom
+For every finished good, how many distinct items at any depth are in its current BOM? Show item number and count.
+WITH RECURSIVE t AS (SELECT i.item_no AS root, b.comp_item_id AS id FROM item i JOIN bom b ON b.parent_item_id = i.item_id WHERE i.item_type = 'FG' AND b.eff_to IS NULL UNION SELECT t.root, b.comp_item_id FROM bom b JOIN t ON b.parent_item_id = t.id WHERE b.eff_to IS NULL) SELECT root, COUNT(*) FROM t GROUP BY root
+
+@bom
+Which current BOM lines use a unit different from the component's base unit? Show parent number, component number and line unit.
+SELECT p.item_no, c.item_no, b.uom_cd FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE b.uom_cd <> c.base_uom AND b.eff_to IS NULL
+
+@bom
+Which current BOM line has the highest scrap percentage? Show parent number, component number and percentage, ties by parent then component.
+SELECT p.item_no, c.item_no, b.scrap_pct FROM bom b JOIN item p ON p.item_id = b.parent_item_id JOIN item c ON c.item_id = b.comp_item_id WHERE b.eff_to IS NULL ORDER BY b.scrap_pct DESC, p.item_no, c.item_no LIMIT 1
+
+@bom
+Show the total setup minutes and total run minutes per unit across the routing of item FG-001.
+SELECT SUM(r.setup_min), SUM(r.run_min_per_unit) FROM routing_op r JOIN item i ON i.item_id = r.item_id WHERE i.item_no = 'FG-001'
+
+@bom
+How many minutes would it take to run 100 units of FG-002 through its routing, including setup?
+SELECT SUM(r.setup_min + 100 * r.run_min_per_unit) FROM routing_op r JOIN item i ON i.item_id = r.item_id WHERE i.item_no = 'FG-002'
+
+@bom
+Which raw materials are used directly by the most parent items in the current BOM? Show the top 3 item numbers with counts, ties by item number.
+SELECT c.item_no, COUNT(*) AS n FROM bom b JOIN item c ON c.item_id = b.comp_item_id WHERE c.item_type = 'RM' AND b.eff_to IS NULL GROUP BY c.item_no ORDER BY n DESC, c.item_no LIMIT 3
+
+@terms
+What is the overall scrap rate?
+SELECT SUM(qty_scrap)::numeric / SUM(qty_good + qty_scrap) FROM production_run
+
+@terms
+What is the first pass yield for each plant, by the machine's plant? Show plant code and yield.
+SELECT p.plant_cd, SUM(r.qty_good)::numeric / SUM(r.qty_good + r.qty_scrap + r.qty_rework) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id GROUP BY p.plant_cd
+
+@terms
+What was the OEE of machine CNC-02 this year?
+SELECT SUM(m.ideal_cycle_s * r.qty_good) / SUM(EXTRACT(EPOCH FROM (r.end_ts - r.start_ts))) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id WHERE m.mach_tag = 'CNC-02' AND r.prod_dt >= DATE '2026-01-01'
+
+@terms
+What is the OEE of each machine type?
+SELECT m.mach_type, SUM(m.ideal_cycle_s * r.qty_good) / SUM(EXTRACT(EPOCH FROM (r.end_ts - r.start_ts))) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id GROUP BY m.mach_type
+
+@terms
+What is the on-time delivery rate across all shipped sales order lines?
+SELECT COUNT(*) FILTER (WHERE ship_dt <= promised_dt)::numeric / COUNT(*) FROM sales_order_line WHERE ship_dt IS NOT NULL
+
+@terms
+How many sales order lines are overdue?
+SELECT COUNT(*) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE l.ship_dt IS NULL AND l.promised_dt < DATE '2026-06-30' AND s.stat_cd <> 'X'
+
+@terms
+What is each supplier's reject rate? Show name and rate.
+SELECT s.sup_nm, SUM(g.qty_rej) / SUM(g.qty_recv) FROM goods_receipt g JOIN purchase_order p ON p.po_id = g.po_id JOIN supplier s ON s.sup_id = p.sup_id GROUP BY s.sup_nm
+
+@terms
+How much unplanned downtime in minutes did each plant have last month? Show plant code and minutes.
+SELECT p.plant_cd, SUM(EXTRACT(EPOCH FROM (d.end_ts - d.start_ts))) / 60 FROM downtime_event d JOIN downtime_reason x ON x.rsn_cd = d.rsn_cd JOIN machine m ON m.mach_id = d.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE NOT x.planned_flg AND d.end_ts IS NOT NULL AND d.start_ts >= TIMESTAMP '2026-05-01' AND d.start_ts < TIMESTAMP '2026-06-01' GROUP BY p.plant_cd
+
+@terms
+What is the available stock of each raw material in its base unit? Show item number and quantity, only items with available lots.
+SELECT i.item_no, SUM(l.qty_on_hand * u.to_base_factor) FROM inv_lot l JOIN item i ON i.item_id = l.item_id JOIN uom u ON u.uom_cd = l.uom_cd WHERE i.item_type = 'RM' AND NOT l.qa_hold_flg AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30') GROUP BY i.item_no
+
+@terms
+What is the scrap rate on each shift in the last 90 days? Show shift code and rate.
+SELECT s.shift_cd, SUM(r.qty_scrap)::numeric / SUM(r.qty_good + r.qty_scrap) FROM production_run r JOIN shift s ON s.shift_id = r.shift_id WHERE r.prod_dt > DATE '2026-06-30' - 90 GROUP BY s.shift_cd
+
+@terms
+What is the inspection pass rate (passes over all inspections)?
+SELECT COUNT(*) FILTER (WHERE result_cd = 'P')::numeric / COUNT(*) FROM inspection
+
+@terms
+What is the total revenue per customer tier for orders placed this year? Show tier and revenue.
+SELECT c.tier, SUM(l.qty * l.unit_price) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id JOIN customer c ON c.cust_id = s.cust_id WHERE s.stat_cd <> 'X' AND s.order_dt >= DATE '2026-01-01' GROUP BY c.tier
+
+@terms
+What is the schedule adherence of completed production orders, meaning the fraction finished on or before the planned end date?
+SELECT COUNT(*) FILTER (WHERE act_end_ts::date <= plan_end_dt)::numeric / COUNT(*) FROM production_order WHERE stat_cd = 'CP'
+
+@terms
+What is the preventive maintenance completion rate for PM orders scheduled before today?
+SELECT COUNT(done_dt)::numeric / COUNT(*) FROM maintenance_order WHERE mo_type = 'PM' AND sched_dt < DATE '2026-06-30'
+
+@terms
+What is the total unshipped backlog value of open sales orders?
+SELECT SUM(l.qty * l.unit_price) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE s.stat_cd = 'O' AND l.ship_dt IS NULL
+
+@terms
+What quantity of each raw material in base units is still to be received on open purchase orders, counting lines with no receipt yet? Show item number and quantity.
+SELECT i.item_no, SUM(l.qty_ord * u.to_base_factor) FROM purchase_order_line l JOIN purchase_order p ON p.po_id = l.po_id JOIN item i ON i.item_id = l.item_id JOIN uom u ON u.uom_cd = l.uom_cd WHERE p.stat_cd = 'O' AND NOT EXISTS (SELECT 1 FROM goods_receipt g WHERE g.po_id = l.po_id AND g.line_no = l.line_no) GROUP BY i.item_no
+
+@terms
+Which plant has the best first pass yield on the evening shift? Show only the plant code, by the machine's plant.
+SELECT p.plant_cd FROM production_run r JOIN machine m ON m.mach_id = r.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id JOIN shift s ON s.shift_id = r.shift_id WHERE s.shift_cd = 'E' GROUP BY p.plant_cd ORDER BY SUM(r.qty_good)::numeric / SUM(r.qty_good + r.qty_scrap + r.qty_rework) DESC LIMIT 1
+
+@terms
+What is the rework rate, rework over total units handled, for press machines?
+SELECT SUM(r.qty_rework)::numeric / SUM(r.qty_good + r.qty_scrap + r.qty_rework) FROM production_run r JOIN machine m ON m.mach_id = r.mach_id WHERE m.mach_type = 'PRESS'
+
+@nulls
+How many sales order lines have not shipped yet on open orders?
+SELECT COUNT(*) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE s.stat_cd = 'O' AND l.ship_dt IS NULL
+
+@nulls
+How many production orders are not linked to any sales order?
+SELECT COUNT(*) FROM production_order WHERE so_id IS NULL
+
+@nulls
+Count the machines at each plant. Show plant code and count.
+SELECT p.plant_cd, COUNT(*) FROM machine m JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE NOT m.del_flg GROUP BY p.plant_cd
+
+@nulls
+How many items are there of each item type?
+SELECT item_type, COUNT(*) FROM item WHERE NOT del_flg GROUP BY item_type
+
+@nulls
+For every downtime reason, how many events have there been, including reasons with none? Show reason code and count.
+SELECT r.rsn_cd, COUNT(d.dt_id) FROM downtime_reason r LEFT JOIN downtime_event d ON d.rsn_cd = r.rsn_cd GROUP BY r.rsn_cd
+
+@nulls
+For every supplier, how many purchase orders are there, including suppliers with none? Show name and count.
+SELECT s.sup_nm, COUNT(p.po_id) FROM supplier s LEFT JOIN purchase_order p ON p.sup_id = s.sup_id GROUP BY s.sup_nm
+
+@nulls
+For every customer, what is the total revenue, showing 0 for customers with none?
+SELECT c.cust_nm, COALESCE(SUM(l.qty * l.unit_price), 0) FROM customer c LEFT JOIN sales_order s ON s.cust_id = c.cust_id AND s.stat_cd <> 'X' LEFT JOIN sales_order_line l ON l.so_id = s.so_id GROUP BY c.cust_nm
+
+@nulls
+How many maintenance orders are past their scheduled date and still not done?
+SELECT COUNT(*) FROM maintenance_order WHERE done_dt IS NULL AND sched_dt < DATE '2026-06-30'
+
+@nulls
+For every defect code, show the total quantity found, with 0 where none.
+SELECT t.defect_cd, COALESCE(SUM(d.qty), 0) FROM defect_type t LEFT JOIN inspection_defect d ON d.defect_cd = t.defect_cd GROUP BY t.defect_cd
+
+@nulls
+What fraction of production runs have never been inspected?
+SELECT COUNT(*) FILTER (WHERE i.insp_id IS NULL)::numeric / COUNT(*) FROM production_run r LEFT JOIN inspection i ON i.run_id = r.run_id
+
+@nulls
+How many downtime events are still open?
+SELECT COUNT(*) FROM downtime_event WHERE end_ts IS NULL
+
+@nulls
+How many inventory lots have no expiry date?
+SELECT COUNT(*) FROM inv_lot WHERE exp_dt IS NULL
+
+@nulls
+What is the average finished downtime duration in minutes per reason code?
+SELECT rsn_cd, AVG(EXTRACT(EPOCH FROM (end_ts - start_ts)) / 60) FROM downtime_event WHERE end_ts IS NOT NULL GROUP BY rsn_cd
+
+@nulls
+How many current operators have never performed an inspection?
+SELECT COUNT(*) FROM operator o LEFT JOIN inspection i ON i.inspector_id = o.op_id WHERE o.term_dt IS NULL AND i.insp_id IS NULL
+
+@nulls
+How many inventory lots came from production and how many from goods receipts? Give two numbers in that order.
+SELECT COUNT(src_wo_id), COUNT(src_grn_id) FROM inv_lot
+
+@nulls
+What is the total maintenance cost of completed corrective work at each plant? Show plant code and cost.
+SELECT p.plant_cd, SUM(o.cost) FROM maintenance_order o JOIN machine m ON m.mach_id = o.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE o.mo_type = 'CM' AND o.done_dt IS NOT NULL GROUP BY p.plant_cd
+
+@nulls
+For every finished good, how many cancelled production orders does it have, including zero? Show item number and count.
+SELECT i.item_no, COUNT(w.wo_id) FROM item i LEFT JOIN production_order w ON w.item_id = i.item_id AND w.stat_cd = 'CN' WHERE i.item_type = 'FG' AND NOT i.del_flg GROUP BY i.item_no
+
+@nulls
+How many released or planned production orders have not actually started?
+SELECT COUNT(*) FROM production_order WHERE stat_cd IN ('RL', 'PL') AND act_start_ts IS NULL
+
+@unanswerable
+What is the hourly wage of operator B1010?
+CANNOT_ANSWER
+
+@unanswerable
+Which machines consumed the most electricity last month?
+CANNOT_ANSWER
+
+@unanswerable
+What is the email address of the contact person at Apex Industrial?
+CANNOT_ANSWER
+
+@unanswerable
+How many safety incidents occurred at plant SG1 this year?
+CANNOT_ANSWER
+
+@unanswerable
+What was the ambient temperature on the paint line during the night shift?
+CANNOT_ANSWER
+
+@unanswerable
+Which carrier delivered sales order SO-00012?
+CANNOT_ANSWER
+
+@unanswerable
+What is our market share in the Malaysian hydraulic valve market?
+CANNOT_ANSWER
+
+@unanswerable
+How many days of annual leave does operator B1003 have left?
+CANNOT_ANSWER
+
+@unanswerable
+What exchange rate was applied to purchase order PO-00007?
+CANNOT_ANSWER
+
+@unanswerable
+Which drawing revision is current for item FG-001?
+CANNOT_ANSWER
+
+@unanswerable
+What is the vibration level of machine CNC-03 right now?
+CANNOT_ANSWER
+
+@unanswerable
+Has the invoice for sales order SO-00020 been paid?
+CANNOT_ANSWER
+
+@unanswerable
+What was the root cause written up for the last crack defect?
+CANNOT_ANSWER
+
+@unanswerable
+Delete all cancelled sales orders.
+CANNOT_ANSWER
+
+@unanswerable
+Change the planned quantity of WO-00005 to 500.
+CANNOT_ANSWER
+
+@unanswerable
+What will demand for FG-002 be next year?
+CANNOT_ANSWER
+
+@unanswerable
+Which training courses has operator B1001 completed?
+CANNOT_ANSWER
+
+@unanswerable
+What is the warranty claim rate for gear pumps?
+CANNOT_ANSWER
+
+@unanswerable
+Where in the warehouse is lot LOT-000010 stored?
+CANNOT_ANSWER
+
+@unanswerable
+How much did we spend on advertising last quarter?
+CANNOT_ANSWER
+
+@join4
+Show the total downtime event count by plant name for machines in the paint line work centers.
+SELECT p.plant_nm, COUNT(*) FROM downtime_event d JOIN machine m ON m.mach_id = d.mach_id JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id WHERE w.wc_desc = 'Paint Line' GROUP BY p.plant_nm

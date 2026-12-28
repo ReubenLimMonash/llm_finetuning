@@ -1,0 +1,1807 @@
+{
+ "name": "teacher",
+ "set": "dev",
+ "prompt": "deploy",
+ "results": [
+  {
+   "id": "dev-001",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.86,
+   "question": "List the tag and install date of every machine that is currently under maintenance.",
+   "reply": "SELECT mach_tag, install_dt FROM machine WHERE stat_cd = 'M' AND del_flg = false;"
+  },
+  {
+   "id": "dev-002",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.59,
+   "question": "Show the badge number and name of current operators with skill level 5.",
+   "reply": "SELECT badge_no, full_nm FROM operator WHERE term_dt IS NULL AND skill_lvl = 5;"
+  },
+  {
+   "id": "dev-003",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.66,
+   "question": "Which customers are based in Germany? Give their names.",
+   "reply": "SELECT cust_nm FROM customer WHERE country = 'Germany';"
+  },
+  {
+   "id": "dev-004",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.59,
+   "question": "List the item number and description of all finished goods.",
+   "reply": "SELECT item_no, item_desc FROM item WHERE item_type = 'FG' AND del_flg = false;"
+  },
+  {
+   "id": "dev-005",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.08,
+   "question": "What are the order numbers of sales orders that are on hold?",
+   "reply": "SELECT so_no FROM sales_order WHERE stat_cd = 'H';"
+  },
+  {
+   "id": "dev-006",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.31,
+   "question": "List the names of suppliers rated A.",
+   "reply": "SELECT sup_nm FROM supplier WHERE rating = 'A';"
+  },
+  {
+   "id": "dev-007",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.24,
+   "question": "Show the work order number and planned quantity for completed production orders with priority 1.",
+   "reply": "SELECT wo_no, qty_plan\nFROM production_order\nWHERE stat_cd = 'CP' AND priority = 1;"
+  },
+  {
+   "id": "dev-008",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.05,
+   "question": "How many purchase orders are still open?",
+   "reply": "SELECT COUNT(*) FROM purchase_order WHERE stat_cd = 'O';"
+  },
+  {
+   "id": "dev-009",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.43,
+   "question": "List the defect codes and descriptions with severity 3.",
+   "reply": "SELECT defect_cd, defect_desc FROM defect_type WHERE severity = 3;"
+  },
+  {
+   "id": "dev-010",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.21,
+   "question": "How many active machines are press machines?",
+   "reply": "SELECT COUNT(*) FROM machine WHERE mach_type = 'PRESS' AND stat_cd = 'A' AND del_flg = false;"
+  },
+  {
+   "id": "dev-011",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.2,
+   "question": "Give the tag and ideal cycle time of CNC machines with an ideal cycle time above 60 seconds.",
+   "reply": "SELECT mach_tag, ideal_cycle_s FROM machine WHERE mach_type = 'CNC' AND ideal_cycle_s > 60 AND del_flg = false;"
+  },
+  {
+   "id": "dev-012",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.33,
+   "question": "Which raw materials have a standard cost below 10? Show item number and standard cost.",
+   "reply": "SELECT item_no, std_cost FROM item WHERE item_type = 'RM' AND std_cost < 10 AND del_flg = false;"
+  },
+  {
+   "id": "dev-013",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 3.14,
+   "question": "List the downtime reason codes that count as planned.",
+   "reply": "SELECT rsn_cd FROM downtime_reason WHERE planned_flg = true;"
+  },
+  {
+   "id": "dev-014",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 3.14,
+   "question": "How many inventory lots are on QA hold?",
+   "reply": "SELECT COUNT(*) FROM inv_lot WHERE qa_hold_flg;"
+  },
+  {
+   "id": "dev-015",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 2.36,
+   "question": "Show the badge number and hire date of operators hired before 2015.",
+   "reply": "SELECT badge_no, hire_dt FROM operator WHERE hire_dt < DATE '2015-01-01';"
+  },
+  {
+   "id": "dev-016",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 3.29,
+   "question": "What is the standard cost of item FG-002?",
+   "reply": "SELECT std_cost FROM item WHERE item_no = 'FG-002';"
+  },
+  {
+   "id": "dev-017",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.98,
+   "question": "List the order number and order date of cancelled purchase orders.",
+   "reply": "SELECT po_no, order_dt FROM purchase_order WHERE stat_cd = 'X';"
+  },
+  {
+   "id": "dev-018",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.81,
+   "question": "How many customers are in tier A?",
+   "reply": "SELECT COUNT(*) FROM customer WHERE tier = 'A';"
+  },
+  {
+   "id": "dev-019",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.84,
+   "question": "List the tag of every machine in the plant SG1 machining work center SG1-MCH.",
+   "reply": "SELECT m.mach_tag\nFROM machine m\nJOIN work_center w ON w.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = w.plant_id\nWHERE p.plant_cd = 'SG1'\n  AND w.wc_cd = 'SG1-MCH';"
+  },
+  {
+   "id": "dev-020",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.77,
+   "question": "How many work centers does each plant have? Show plant code and count.",
+   "reply": "SELECT p.plant_cd, COUNT(w.wc_id) AS wc_count\nFROM plant p\nLEFT JOIN work_center w ON w.plant_id = p.plant_id\nGROUP BY p.plant_cd\nORDER BY p.plant_cd;"
+  },
+  {
+   "id": "dev-021",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 2.42,
+   "question": "Show the order number and order date of all sales orders from Apex Industrial.",
+   "reply": "SELECT so.so_no, so.order_dt\nFROM sales_order so\nJOIN customer c ON c.cust_id = so.cust_id\nWHERE c.cust_nm = 'Apex Industrial';"
+  },
+  {
+   "id": "dev-022",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.7,
+   "question": "How many purchase orders has each supplier received? Show supplier name and count, only for suppliers with at least one order.",
+   "reply": "SELECT s.sup_nm, COUNT(po.po_id) AS po_count\nFROM supplier s\nJOIN purchase_order po ON po.sup_id = s.sup_id\nGROUP BY s.sup_nm;"
+  },
+  {
+   "id": "dev-023",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.63,
+   "question": "What is the total capacity in hours per day of the work centers at each plant? Show plant name and hours.",
+   "reply": "SELECT p.plant_nm, SUM(w.cap_hrs_day)\nFROM plant p\nJOIN work_center w ON w.plant_id = p.plant_id\nGROUP BY p.plant_nm;"
+  },
+  {
+   "id": "dev-024",
+   "category": "join2",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 1.86,
+   "question": "List the lot number and quantity on hand of lots of item RM-002 that still have stock.",
+   "reply": "SELECT lot_no, qty_on_hand\nFROM inv_lot l\nJOIN item i ON i.item_id = l.item_id\nWHERE i.item_no = 'RM-002'\n  AND l.qty_on_hand > 0\n  AND l.qa_hold_flg = false\n  AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30');"
+  },
+  {
+   "id": "dev-025",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.46,
+   "question": "How many downtime events has each reason had? Show reason description and count, only for reasons that occurred.",
+   "reply": "SELECT r.rsn_desc, COUNT(*) AS cnt\nFROM downtime_event e\nJOIN downtime_reason r ON r.rsn_cd = e.rsn_cd\nGROUP BY r.rsn_desc\nORDER BY cnt DESC;"
+  },
+  {
+   "id": "dev-026",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.34,
+   "question": "Show the work order number and planned end date of in-progress production orders for item FG-001.",
+   "reply": "SELECT wo_no, plan_end_dt\nFROM production_order po\nJOIN item i ON i.item_id = po.item_id\nWHERE i.item_no = 'FG-001'\n  AND po.stat_cd = 'IP';"
+  },
+  {
+   "id": "dev-027",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.48,
+   "question": "What is the total maintenance cost for each machine tag, counting only machines that have a recorded cost?",
+   "reply": "SELECT m.mach_tag, SUM(mo.cost) AS total_cost\nFROM machine m\nJOIN maintenance_order mo ON mo.mach_id = m.mach_id\nWHERE mo.cost IS NOT NULL\nGROUP BY m.mach_tag;"
+  },
+  {
+   "id": "dev-028",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.82,
+   "question": "How many current operators are on each default shift? Show shift code and count.",
+   "reply": "SELECT s.shift_cd, COUNT(*) AS op_count\nFROM operator o\nJOIN shift s ON s.shift_id = o.default_shift_id\nWHERE o.term_dt IS NULL\nGROUP BY s.shift_cd\nORDER BY s.shift_cd;"
+  },
+  {
+   "id": "dev-029",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.84,
+   "question": "What is the total quantity ordered on sales order lines for each finished good? Show item number and quantity, leaving out cancelled orders.",
+   "reply": "SELECT i.item_no, SUM(sol.qty) AS total_qty\nFROM sales_order_line sol\nJOIN sales_order so ON so.so_id = sol.so_id\nJOIN item i ON i.item_id = sol.item_id\nWHERE so.stat_cd <> 'X' AND i.item_type = 'FG'\nGROUP BY i.item_no;"
+  },
+  {
+   "id": "dev-030",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 2.34,
+   "question": "List each routing step of item SA-001 with its sequence number, operation and work center code.",
+   "reply": "SELECT r.op_seq, r.op_desc, wc.wc_cd\nFROM routing_op r\nJOIN item i ON i.item_id = r.item_id\nJOIN work_center wc ON wc.wc_id = r.wc_id\nWHERE i.item_no = 'SA-001'\nORDER BY r.op_seq;"
+  },
+  {
+   "id": "dev-031",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.82,
+   "question": "How many inspections did each result code record for inspections done by operator B1005?",
+   "reply": "SELECT i.result_cd, COUNT(*) AS insp_count\nFROM inspection i\nJOIN operator o ON o.op_id = i.inspector_id\nWHERE o.badge_no = 'B1005'\nGROUP BY i.result_cd;"
+  },
+  {
+   "id": "dev-032",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.82,
+   "question": "Show the total good quantity produced on each shift, by shift code.",
+   "reply": "SELECT s.shift_cd, SUM(r.qty_good) AS total_good_qty\nFROM production_run r\nJOIN shift s ON s.shift_id = r.shift_id\nGROUP BY s.shift_cd;"
+  },
+  {
+   "id": "dev-033",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.87,
+   "question": "What is the total defect quantity for each defect description that has been found?",
+   "reply": "SELECT d.defect_desc, SUM(id.qty) AS total_qty\nFROM inspection_defect id\nJOIN defect_type d ON d.defect_cd = id.defect_cd\nGROUP BY d.defect_desc;"
+  },
+  {
+   "id": "dev-034",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.58,
+   "question": "How many current operators does each plant have? Show plant code and count.",
+   "reply": "SELECT p.plant_cd, COUNT(*) AS op_cnt\nFROM operator o\nJOIN plant p ON p.plant_id = o.plant_id\nWHERE o.term_dt IS NULL\nGROUP BY p.plant_cd\nORDER BY p.plant_cd;"
+  },
+  {
+   "id": "dev-035",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.64,
+   "question": "List the purchase order number and due date of every order line for item RM-006.",
+   "reply": "SELECT po.po_no, pol.due_dt\nFROM purchase_order_line pol\nJOIN purchase_order po ON po.po_id = pol.po_id\nJOIN item it ON it.item_id = pol.item_id\nWHERE it.item_no = 'RM-006';"
+  },
+  {
+   "id": "dev-036",
+   "category": "join2",
+   "correct": true,
+   "error": null,
+   "seconds": 1.95,
+   "question": "Which machine tags are down right now? Show the tag and when the downtime started.",
+   "reply": "SELECT m.mach_tag, d.start_ts\nFROM downtime_event d\nJOIN machine m ON m.mach_id = d.mach_id\nWHERE d.end_ts IS NULL;"
+  },
+  {
+   "id": "dev-037",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.07,
+   "question": "List the distinct names of operators who have run a CNC machine at plant DE1. Show name and badge number.",
+   "reply": "SELECT DISTINCT o.full_nm, o.badge_no\nFROM operator o\nJOIN production_run r ON r.op_id = o.op_id\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nWHERE m.mach_type = 'CNC'\n  AND p.plant_cd = 'DE1';"
+  },
+  {
+   "id": "dev-038",
+   "category": "join4",
+   "correct": false,
+   "error": "unknown_table_or_column",
+   "seconds": 1.73,
+   "question": "What is the total good quantity produced by each plant, based on the plant of the machine used? Show plant code and quantity.",
+   "reply": "SELECT wc.plant_cd, SUM(r.qty_good) AS qty_good\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nGROUP BY wc.plant_cd;"
+  },
+  {
+   "id": "dev-039",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 1.46,
+   "question": "Which customers have production orders in progress linked to their sales orders? Show distinct customer names.",
+   "reply": "SELECT DISTINCT c.cust_nm\nFROM customer c\nJOIN sales_order so ON so.cust_id = c.cust_id\nJOIN production_order po ON po.so_id = so.so_id\nWHERE po.stat_cd = 'IP';"
+  },
+  {
+   "id": "dev-040",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.15,
+   "question": "Show the total defect quantity for each machine type.",
+   "reply": "SELECT m.mach_type, SUM(d.qty) AS total_defect_qty\nFROM inspection_defect d\nJOIN inspection i ON i.insp_id = d.insp_id\nJOIN production_run r ON r.run_id = i.run_id\nJOIN machine m ON m.mach_id = r.mach_id\nGROUP BY m.mach_type;"
+  },
+  {
+   "id": "dev-041",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.08,
+   "question": "For each supplier country, what is the total quantity rejected on goods receipts?",
+   "reply": "SELECT s.country, SUM(gr.qty_rej) AS total_qty_rejected\nFROM goods_receipt gr\nJOIN purchase_order_line pol ON gr.po_id = pol.po_id AND gr.line_no = pol.line_no\nJOIN purchase_order po ON pol.po_id = po.po_id\nJOIN supplier s ON po.sup_id = s.sup_id\nGROUP BY s.country;"
+  },
+  {
+   "id": "dev-042",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.67,
+   "question": "How many failed inspections were there for each finished good or subassembly? Show item number and count.",
+   "reply": "SELECT i.item_no, COUNT(*) AS failed_count\nFROM inspection ins\nJOIN production_run pr ON pr.run_id = ins.run_id\nJOIN production_order po ON po.wo_id = pr.wo_id\nJOIN item i ON i.item_id = po.item_id\nWHERE ins.result_cd = 'F'\n  AND i.item_type IN ('FG','SA')\nGROUP BY i.item_no;"
+  },
+  {
+   "id": "dev-043",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 1.86,
+   "question": "List the distinct item numbers ordered by customers in Japan.",
+   "reply": "SELECT DISTINCT i.item_no\nFROM sales_order_line sol\nJOIN sales_order so ON so.so_id = sol.so_id\nJOIN customer c ON c.cust_id = so.cust_id\nJOIN item i ON i.item_id = sol.item_id\nWHERE c.country = 'Japan';"
+  },
+  {
+   "id": "dev-044",
+   "category": "join4",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.48,
+   "question": "What is the total downtime event count for each plant code and reason code combination involving code BRK or ELC?",
+   "reply": "SELECT p.plant_cd, d.rsn_cd, COUNT(*) AS event_cnt\nFROM downtime_event e\nJOIN downtime_reason d ON d.rsn_cd = e.rsn_cd\nJOIN machine m ON m.mach_id = e.mach_id\nJOIN work_center w ON w.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = w.plant_id\nWHERE d.rsn_cd IN ('BRK','ELC') AND e.end_ts IS NOT NULL\nGROUP BY p.plant_cd, d.rsn_cd\nORDER BY p.plant_cd, d.rsn_cd;"
+  },
+  {
+   "id": "dev-045",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.61,
+   "question": "Which distinct defect codes have been found on production of item FG-003?",
+   "reply": "SELECT DISTINCT d.defect_cd\nFROM inspection_defect id\nJOIN inspection i ON i.insp_id = id.insp_id\nJOIN production_run r ON r.run_id = i.run_id\nJOIN production_order wo ON wo.wo_id = r.wo_id\nJOIN item it ON it.item_id = wo.item_id\nJOIN defect_type d ON d.defect_cd = id.defect_cd\nWHERE it.item_no = 'FG-003';"
+  },
+  {
+   "id": "dev-046",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.05,
+   "question": "Show the total scrap quantity by work center description and shift code.",
+   "reply": "SELECT wc.wc_desc, s.shift_cd, SUM(r.qty_scrap) AS total_scrap\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN shift s ON s.shift_id = r.shift_id\nGROUP BY wc.wc_desc, s.shift_cd;"
+  },
+  {
+   "id": "dev-047",
+   "category": "join4",
+   "correct": false,
+   "error": "unknown_table_or_column",
+   "seconds": 3.07,
+   "question": "For each supplier name, how much raw material value was ordered by plant SG1, using quantity times unit price and leaving out cancelled purchase orders?",
+   "reply": "SELECT s.sup_nm, SUM(pol.qty * pol.unit_price) AS rm_value\nFROM purchase_order_line pol\nJOIN purchase_order po ON po.po_id = pol.po_id\nJOIN supplier s ON s.sup_id = po.sup_id\nJOIN item i ON i.item_id = pol.item_id\nJOIN plant p ON p.plant_id = po.plant_id\nWHERE p.plant_cd = 'SG1'\n  AND i.item_type = 'RM'\n  AND po.stat_cd <> 'X'\nGROUP BY s.sup_nm;"
+  },
+  {
+   "id": "dev-048",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 1.77,
+   "question": "List the work order numbers for Falcon Aerospace's sales orders together with the sales order number.",
+   "reply": "SELECT wo.wo_no, so.so_no\nFROM production_order wo\nJOIN sales_order so ON so.so_id = wo.so_id\nJOIN customer c ON c.cust_id = so.cust_id\nWHERE c.cust_nm = 'Falcon Aerospace';"
+  },
+  {
+   "id": "dev-049",
+   "category": "join4",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.63,
+   "question": "How many production runs did operators on the night default shift perform at each plant of the operator? Show plant code and count.",
+   "reply": "SELECT p.plant_cd, COUNT(*) AS run_cnt\nFROM production_run r\nJOIN operator o ON o.op_id = r.op_id AND o.default_shift_id IN (SELECT shift_id FROM shift WHERE shift_cd = 'N')\nJOIN work_center wc ON wc.wc_id = r.mach_id IS NOT NULL AND wc.wc_id IN (SELECT wc_id FROM machine WHERE mach_id = r.mach_id)\nJOIN plant p ON p.plant_id = wc.plant_id\nGROUP BY p.plant_cd;"
+  },
+  {
+   "id": "dev-050",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.1,
+   "question": "Show each customer tier with the total good quantity produced for production orders linked to that tier.",
+   "reply": "SELECT c.tier, SUM(r.qty_good) AS total_good_qty\nFROM production_run r\nJOIN production_order wo ON wo.wo_id = r.wo_id\nJOIN sales_order so ON so.so_id = wo.so_id\nJOIN customer c ON c.cust_id = so.cust_id\nGROUP BY c.tier;"
+  },
+  {
+   "id": "dev-051",
+   "category": "join4",
+   "correct": false,
+   "error": "not_executable",
+   "seconds": 2.68,
+   "question": "Which technicians (badge number) have done corrective maintenance on machines at plant MY1?",
+   "reply": "SELECT DISTINCT o.badge_no\nFROM maintenance_order mo\nJOIN machine m ON m.mach_id = mo.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN operator o ON o.op_id = mo.tech_op_id\nWHERE mo.mo_type = 'CM'\n  AND wc.plant_id = 'MY1';"
+  },
+  {
+   "id": "dev-052",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 2.46,
+   "question": "What is the total sample quantity inspected for each work center code at plant SG1?",
+   "reply": "SELECT wc.wc_cd, SUM(i.sample_qty) AS total_sample_qty\nFROM inspection i\nJOIN production_run pr ON pr.run_id = i.run_id\nJOIN machine m ON m.mach_id = pr.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nWHERE p.plant_cd = 'SG1'\nGROUP BY wc.wc_cd;"
+  },
+  {
+   "id": "dev-053",
+   "category": "join4",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.24,
+   "question": "For issue transactions, what total quantity (as a positive number) was issued to production orders of each finished good? Show item number and quantity.",
+   "reply": "SELECT i.item_no, SUM(-t.qty) AS qty\nFROM inv_txn t\nJOIN inv_lot l ON l.lot_id = t.lot_id\nJOIN item i ON i.item_id = l.item_id\nJOIN production_order wo ON wo.wo_id = t.wo_id\nJOIN item fg ON fg.item_id = wo.item_id\nWHERE t.txn_type = 'ISS' AND fg.item_type = 'FG'\nGROUP BY i.item_no;"
+  },
+  {
+   "id": "dev-054",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.68,
+   "question": "Which suppliers have more than 15 purchase orders? Show name and order count.",
+   "reply": "SELECT s.sup_nm, COUNT(*) AS order_count\nFROM supplier s\nJOIN purchase_order po ON po.sup_id = s.sup_id\nGROUP BY s.sup_nm\nHAVING COUNT(*) > 15;"
+  },
+  {
+   "id": "dev-055",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 3.11,
+   "question": "Which customers have placed more than 20 sales orders? Show customer name and count.",
+   "reply": "SELECT c.cust_nm, COUNT(*) AS order_count\nFROM customer c\nJOIN sales_order s ON s.cust_id = c.cust_id\nGROUP BY c.cust_nm\nHAVING COUNT(*) > 20;"
+  },
+  {
+   "id": "dev-056",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.62,
+   "question": "Which machines had more than 30 downtime events? Show tag and count.",
+   "reply": "SELECT m.mach_tag, COUNT(*) AS cnt\nFROM downtime_event d\nJOIN machine m ON m.mach_id = d.mach_id\nGROUP BY m.mach_tag\nHAVING COUNT(*) > 30;"
+  },
+  {
+   "id": "dev-057",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.19,
+   "question": "Which operators have run more than 25 production runs? Show badge number and run count.",
+   "reply": "SELECT o.badge_no, COUNT(*) AS run_count\nFROM production_run r\nJOIN operator o ON o.op_id = r.op_id\nGROUP BY o.op_id, o.badge_no\nHAVING COUNT(*) > 25;"
+  },
+  {
+   "id": "dev-058",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.75,
+   "question": "Which finished goods or subassemblies have a total planned production quantity above 5000, ignoring cancelled orders? Show item number and total.",
+   "reply": "SELECT i.item_no, SUM(po.qty_plan) AS total_planned\nFROM production_order po\nJOIN item i ON i.item_id = po.item_id\nWHERE po.stat_cd <> 'CN' AND i.item_type IN ('FG','SA')\nGROUP BY i.item_no\nHAVING SUM(po.qty_plan) > 5000;"
+  },
+  {
+   "id": "dev-059",
+   "category": "having",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 1.43,
+   "question": "Which sales orders have 4 lines? Show the order number.",
+   "reply": "SELECT so_no\nFROM sales_order s\nGROUP BY so_id, so_no\nHAVING COUNT(*) = 4;"
+  },
+  {
+   "id": "dev-060",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.43,
+   "question": "Which defect codes have a total quantity above 80? Show code and total.",
+   "reply": "SELECT id.defect_cd, SUM(id.qty) AS total_qty\nFROM inspection_defect id\nGROUP BY id.defect_cd\nHAVING SUM(id.qty) > 80;"
+  },
+  {
+   "id": "dev-061",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.86,
+   "question": "Which machines have a total maintenance cost above 15000? Show tag and total cost.",
+   "reply": "SELECT m.mach_tag, SUM(mo.cost) AS total_cost\nFROM machine m\nJOIN maintenance_order mo ON mo.mach_id = m.mach_id\nGROUP BY m.mach_tag\nHAVING SUM(mo.cost) > 15000;"
+  },
+  {
+   "id": "dev-062",
+   "category": "having",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 2.42,
+   "question": "Which items have more than 20 inventory lots? Show item number and lot count.",
+   "reply": "SELECT i.item_no, COUNT(*) AS lot_count\nFROM inv_lot l\nJOIN item i ON i.item_id = l.item_id\nWHERE i.del_flg = false\nGROUP BY i.item_no\nHAVING COUNT(*) > 20;"
+  },
+  {
+   "id": "dev-063",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.04,
+   "question": "Which work centers have average machine ideal cycle time over 70 seconds? Show work center code and the average.",
+   "reply": "SELECT wc.wc_cd, AVG(m.ideal_cycle_s)\nFROM work_center wc\nJOIN machine m ON m.wc_id = wc.wc_id\nWHERE m.del_flg = false\nGROUP BY wc.wc_cd\nHAVING AVG(m.ideal_cycle_s) > 70;"
+  },
+  {
+   "id": "dev-064",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.65,
+   "question": "Which work orders have more than 3 production runs? Show work order number and count.",
+   "reply": "SELECT wo.wo_no, COUNT(*) AS run_count\nFROM production_run r\nJOIN production_order wo ON wo.wo_id = r.wo_id\nGROUP BY wo.wo_no\nHAVING COUNT(*) > 3;"
+  },
+  {
+   "id": "dev-065",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.17,
+   "question": "Which customer countries have total revenue above 1500000? Show country and revenue.",
+   "reply": "SELECT c.country, SUM(l.qty * l.unit_price) AS revenue\nFROM sales_order_line l\nJOIN sales_order s ON s.so_id = l.so_id\nJOIN customer c ON c.cust_id = s.cust_id\nWHERE s.stat_cd <> 'X'\nGROUP BY c.country\nHAVING SUM(l.qty * l.unit_price) > 1500000;"
+  },
+  {
+   "id": "dev-066",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.22,
+   "question": "Which suppliers have had more than 3 goods receipts with rejected quantity? Show name and number of such receipts.",
+   "reply": "SELECT s.sup_nm, COUNT(*) AS receipts_with_rejects\nFROM goods_receipt g\nJOIN purchase_order_line pol ON pol.po_id = g.po_id AND pol.line_no = g.line_no\nJOIN purchase_order po ON po.po_id = pol.po_id\nJOIN supplier s ON s.sup_id = po.sup_id\nWHERE g.qty_rej > 0\nGROUP BY s.sup_nm\nHAVING COUNT(*) > 3;"
+  },
+  {
+   "id": "dev-067",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.58,
+   "question": "Which machine types have more than 200 production runs? Show type and count.",
+   "reply": "SELECT m.mach_type, COUNT(*) AS run_count\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nGROUP BY m.mach_type\nHAVING COUNT(*) > 200;"
+  },
+  {
+   "id": "dev-068",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.72,
+   "question": "Which parent items have at least 6 lines in their current BOM? Show item number and line count.",
+   "reply": "SELECT i.item_no, COUNT(*) AS line_count\nFROM bom b\nJOIN item i ON i.item_id = b.parent_item_id\nWHERE b.eff_to IS NULL\nGROUP BY i.item_no\nHAVING COUNT(*) >= 6;"
+  },
+  {
+   "id": "dev-069",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.01,
+   "question": "Which operators have performed fewer than 8 inspections but at least one? Show badge number and count.",
+   "reply": "SELECT o.badge_no, COUNT(i.insp_id) AS insp_cnt\nFROM operator o\nJOIN inspection i ON i.inspector_id = o.op_id\nGROUP BY o.op_id, o.badge_no\nHAVING COUNT(i.insp_id) BETWEEN 1 AND 7;"
+  },
+  {
+   "id": "dev-070",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 2.05,
+   "question": "Which reason codes account for more than 2000 minutes of finished downtime? Show code and minutes.",
+   "reply": "SELECT r.rsn_cd, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 60 AS minutes\nFROM downtime_event e\nJOIN downtime_reason r ON r.rsn_cd = e.rsn_cd\nWHERE e.end_ts IS NOT NULL\nGROUP BY r.rsn_cd\nHAVING SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 60 > 2000;"
+  },
+  {
+   "id": "dev-071",
+   "category": "having",
+   "correct": true,
+   "error": null,
+   "seconds": 1.86,
+   "question": "Which plants have more than 100 completed production orders? Show plant code and count.",
+   "reply": "SELECT p.plant_cd, COUNT(*) AS cnt\nFROM production_order wo\nJOIN plant p ON p.plant_id = wo.plant_id\nWHERE wo.stat_cd = 'CP'\nGROUP BY p.plant_cd\nHAVING COUNT(*) > 100;"
+  },
+  {
+   "id": "dev-072",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.24,
+   "question": "How many sales orders were placed last month?",
+   "reply": "SELECT COUNT(*) FROM sales_order WHERE order_dt >= DATE '2026-05-01' AND order_dt < DATE '2026-06-01';"
+  },
+  {
+   "id": "dev-073",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.2,
+   "question": "What was the total good quantity produced in the last 7 days?",
+   "reply": "SELECT SUM(r.qty_good) FROM production_run r WHERE r.prod_dt > DATE '2026-06-30' - 7;"
+  },
+  {
+   "id": "dev-074",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.01,
+   "question": "How much scrap was produced on the night shift in June 2026?",
+   "reply": "SELECT SUM(r.qty_scrap)\nFROM production_run r\nJOIN shift s ON s.shift_id = r.shift_id\nWHERE s.shift_cd = 'N'\n  AND r.prod_dt >= DATE '2026-06-01' AND r.prod_dt < DATE '2026-07-01';"
+  },
+  {
+   "id": "dev-075",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.05,
+   "question": "Show the total good quantity per month in 2026, with the month as its first day, oldest first.",
+   "reply": "SELECT date_trunc('month', prod_dt)::date AS month, SUM(qty_good) AS total_good_qty\nFROM production_run\nWHERE prod_dt >= DATE '2026-01-01' AND prod_dt < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+   "id": "dev-076",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.02,
+   "question": "How many downtime events started in each month of the first quarter of 2026? Show month number and count, in month order.",
+   "reply": "SELECT EXTRACT(MONTH FROM start_ts)::int AS month, COUNT(*) AS cnt\nFROM downtime_event\nWHERE start_ts >= DATE '2026-01-01' AND start_ts < DATE '2026-04-01'\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+   "id": "dev-077",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.74,
+   "question": "Which completed production orders finished after their planned end date in the last 60 days? Show work order number.",
+   "reply": "SELECT wo_no\nFROM production_order\nWHERE stat_cd = 'CP'\n  AND act_end_ts::date > plan_end_dt\n  AND act_end_ts::date > DATE '2026-06-30' - 60;"
+  },
+  {
+   "id": "dev-078",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.2,
+   "question": "How many preventive maintenance orders are scheduled in the next 30 days?",
+   "reply": "SELECT COUNT(*) FROM maintenance_order WHERE mo_type = 'PM' AND sched_dt > DATE '2026-06-30' AND sched_dt <= DATE '2026-06-30' + 30;"
+  },
+  {
+   "id": "dev-079",
+   "category": "date",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 1.67,
+   "question": "List the lot numbers that expire within the next 90 days and still have stock.",
+   "reply": "SELECT lot_no\nFROM inv_lot\nWHERE exp_dt > DATE '2026-06-30'\n  AND exp_dt <= DATE '2026-06-30' + 90\n  AND qty_on_hand > 0\n  AND qa_hold_flg = false;"
+  },
+  {
+   "id": "dev-080",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.75,
+   "question": "How many operators were hired in each year since 2022? Show year and count.",
+   "reply": "SELECT EXTRACT(YEAR FROM hire_dt)::int AS yr, COUNT(*) AS cnt\nFROM operator\nWHERE hire_dt >= DATE '2022-01-01'\nGROUP BY yr\nORDER BY yr;"
+  },
+  {
+   "id": "dev-081",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.34,
+   "question": "What is the average number of days from order date to requested date for sales orders placed this year?",
+   "reply": "SELECT AVG(req_dt - order_dt) FROM sales_order WHERE order_dt >= DATE '2026-01-01';"
+  },
+  {
+   "id": "dev-082",
+   "category": "date",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 3.01,
+   "question": "How many production runs started before midnight but ended on a later calendar day in April 2026, going by production date?",
+   "reply": "SELECT COUNT(*)\nFROM production_run\nWHERE prod_dt >= DATE '2026-04-01' AND prod_dt < DATE '2026-05-01'\n  AND start_ts::date < end_ts::date\n  AND start_ts::time < TIME '00:00:00'::time - INTERVAL '0 seconds'\n  AND start_ts::time >= TIME '00:00:00' AND start_ts::time < TIME '23:59:59'\n  AND EXTRACT(HOUR FROM start_ts) = 0 - 0\n  AND start_ts::time < TIME '00:00:00' OR FALSE;"
+  },
+  {
+   "id": "dev-083",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.07,
+   "question": "Which goods were received in the last 14 days? Show distinct item numbers.",
+   "reply": "SELECT DISTINCT i.item_no\nFROM goods_receipt g\nJOIN purchase_order_line pol ON pol.po_id = g.po_id AND pol.line_no = g.line_no\nJOIN item i ON i.item_id = pol.item_id\nWHERE g.recv_dt > DATE '2026-06-30' - 14;"
+  },
+  {
+   "id": "dev-084",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.77,
+   "question": "What is the total revenue of sales orders placed in the second half of 2025?",
+   "reply": "SELECT SUM(l.qty * l.unit_price) AS total_revenue\nFROM sales_order_line l\nJOIN sales_order s ON s.so_id = l.so_id\nWHERE s.order_dt >= DATE '2025-07-01' AND s.order_dt <= DATE '2025-12-31'\n  AND s.stat_cd <> 'X';"
+  },
+  {
+   "id": "dev-085",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.86,
+   "question": "How many inspections were done on a Saturday or Sunday this month?",
+   "reply": "SELECT COUNT(*) FROM inspection WHERE insp_ts >= DATE '2026-06-01' AND insp_ts < DATE '2026-07-01' AND EXTRACT(DOW FROM insp_ts) IN (0, 6);"
+  },
+  {
+   "id": "dev-086",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.3,
+   "question": "Which operators have left the company since 1 September 2025? Show badge number and leaving date.",
+   "reply": "SELECT badge_no, term_dt\nFROM operator\nWHERE term_dt >= DATE '2025-09-01';"
+  },
+  {
+   "id": "dev-087",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.73,
+   "question": "How many purchase order lines were due in May 2026 but had their first receipt after the due date?",
+   "reply": "SELECT COUNT(*) FROM purchase_order_line pol\nWHERE pol.due_dt >= DATE '2026-05-01' AND pol.due_dt < DATE '2026-06-01'\nAND EXISTS (\n  SELECT 1 FROM goods_receipt gr\n  WHERE gr.po_id = pol.po_id AND gr.line_no = pol.line_no\n)\nAND (SELECT MIN(gr.recv_dt) FROM goods_receipt gr\n     WHERE gr.po_id = pol.po_id AND gr.line_no = pol.line_no) > pol.due_dt;"
+  },
+  {
+   "id": "dev-088",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 1.63,
+   "question": "What is the longest finished downtime in minutes during the last 30 days?",
+   "reply": "SELECT MAX(EXTRACT(EPOCH FROM (end_ts - start_ts)) / 60) AS max_minutes\nFROM downtime_event\nWHERE end_ts IS NOT NULL\n  AND start_ts > DATE '2026-06-30' - 30;"
+  },
+  {
+   "id": "dev-089",
+   "category": "date",
+   "correct": true,
+   "error": null,
+   "seconds": 2.4,
+   "question": "Show quarterly revenue for 2026 as quarter number and revenue, in quarter order, by order date.",
+   "reply": "SELECT EXTRACT(QUARTER FROM order_dt) AS qtr, SUM(sl.qty * sl.unit_price) AS revenue\nFROM sales_order_line sl\nJOIN sales_order so ON so.so_id = sl.so_id\nWHERE so.order_dt >= DATE '2026-01-01' AND so.order_dt < DATE '2027-01-01'\n  AND so.stat_cd <> 'X'\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+   "id": "dev-090",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 1.41,
+   "question": "Which customers have never placed a sales order? Give their names.",
+   "reply": "SELECT c.cust_nm\nFROM customer c\nLEFT JOIN sales_order s ON s.cust_id = c.cust_id\nWHERE s.so_id IS NULL;"
+  },
+  {
+   "id": "dev-091",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 1.54,
+   "question": "List items whose standard cost is above the average standard cost of items of the same type. Show item number.",
+   "reply": "```sql\nSELECT i.item_no\nFROM item i\nWHERE i.del_flg = false\n  AND i.std_cost > (SELECT AVG(i2.std_cost) FROM item i2 WHERE i2.item_type = i.item_type AND i2.del_flg = false);\n```"
+  },
+  {
+   "id": "dev-092",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.36,
+   "question": "Which active machines have had no corrective maintenance order? Show tags.",
+   "reply": "SELECT m.mach_tag\nFROM machine m\nLEFT JOIN maintenance_order mo ON mo.mach_id = m.mach_id AND mo.mo_type = 'CM'\nWHERE m.stat_cd = 'A' AND m.del_flg = false\n  AND mo.mach_id IS NULL;"
+  },
+  {
+   "id": "dev-093",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 1.84,
+   "question": "Which operator has the most production runs? Show the badge number and run count, breaking ties by badge number.",
+   "reply": "SELECT o.badge_no, COUNT(*) AS run_count\nFROM production_run r\nJOIN operator o ON o.op_id = r.op_id\nGROUP BY o.badge_no\nORDER BY run_count DESC, o.badge_no\nLIMIT 1;"
+  },
+  {
+   "id": "dev-094",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.56,
+   "question": "Which suppliers have a reject rate above the overall reject rate? Show names.",
+   "reply": "SELECT s.sup_nm\nFROM supplier s\nJOIN purchase_order po ON po.sup_id = s.sup_id\nJOIN purchase_order_line pol ON pol.po_id = po.po_id\nJOIN goods_receipt gr ON gr.po_id = pol.po_id AND gr.line_no = pol.line_no\nGROUP BY s.sup_id, s.sup_nm\nHAVING SUM(gr.qty_rej)::numeric / NULLIF(SUM(gr.qty_recv), 0) >\n       (SELECT SUM(gr2.qty_rej)::numeric / NULLIF(SUM(gr2.qty_recv), 0)\n        FROM goods_receipt gr2);"
+  },
+  {
+   "id": "dev-095",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 1.49,
+   "question": "How many work orders have no production run at all?",
+   "reply": "SELECT COUNT(*) FROM production_order wo WHERE NOT EXISTS (SELECT 1 FROM production_run r WHERE r.wo_id = wo.wo_id);"
+  },
+  {
+   "id": "dev-096",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 3.09,
+   "question": "Which machines have more downtime events than the average machine with downtime? Show tag and count.",
+   "reply": "SELECT m.mach_tag, COUNT(*) AS dt_count\nFROM downtime_event d\nJOIN machine m ON m.mach_id = d.mach_id\nGROUP BY m.mach_id, m.mach_tag\nHAVING COUNT(*) > (\n  SELECT AVG(c) FROM (\n    SELECT COUNT(*) AS c FROM downtime_event GROUP BY mach_id\n  ) t\n);"
+  },
+  {
+   "id": "dev-097",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.29,
+   "question": "What is the order number of the sales order with the highest total value, leaving out cancelled orders?",
+   "reply": "SELECT so.so_no\nFROM sales_order so\nJOIN sales_order_line sol ON sol.so_id = so.so_id\nWHERE so.stat_cd <> 'X'\nGROUP BY so.so_id, so.so_no\nORDER BY SUM(sol.qty * sol.unit_price) DESC\nLIMIT 1;"
+  },
+  {
+   "id": "dev-098",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.05,
+   "question": "Which open sales orders have not had any line shipped yet? Show order numbers.",
+   "reply": "SELECT DISTINCT so.so_no\nFROM sales_order so\nJOIN sales_order_line sol ON sol.so_id = so.so_id\nWHERE so.stat_cd = 'O'\n  AND NOT EXISTS (\n    SELECT 1 FROM sales_order_line l\n    WHERE l.so_id = so.so_id AND l.ship_dt IS NOT NULL\n  );"
+  },
+  {
+   "id": "dev-099",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.08,
+   "question": "How many inspections found more than one defect type?",
+   "reply": "SELECT COUNT(*) FROM (SELECT insp_id FROM inspection_defect GROUP BY insp_id HAVING COUNT(DISTINCT defect_cd) > 1) t;"
+  },
+  {
+   "id": "dev-100",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 1.19,
+   "question": "What is the average number of lines per sales order?",
+   "reply": "SELECT COUNT(*)::numeric / COUNT(DISTINCT so_id) FROM sales_order_line;"
+  },
+  {
+   "id": "dev-101",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.0,
+   "question": "Which operators have inspected runs that they operated themselves? Show distinct badge numbers.",
+   "reply": "SELECT DISTINCT o.badge_no\nFROM production_run pr\nJOIN inspection i ON i.run_id = pr.run_id\nJOIN operator o ON o.op_id = pr.op_id\nWHERE i.inspector_id = pr.op_id;"
+  },
+  {
+   "id": "dev-102",
+   "category": "subquery",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.77,
+   "question": "Which work center has the highest total finished downtime? Show its code and total minutes.",
+   "reply": "SELECT wc.wc_cd, SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts)))/60 AS total_minutes\nFROM downtime_event de\nJOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd\nJOIN machine m ON m.mach_id = de.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nWHERE dr.planned_flg = false AND de.end_ts IS NOT NULL\nGROUP BY wc.wc_cd\nORDER BY total_minutes DESC\nLIMIT 1;"
+  },
+  {
+   "id": "dev-103",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 3.38,
+   "question": "How many customers have revenue above the average revenue per ordering customer?",
+   "reply": "SELECT COUNT(*) FROM (\n  SELECT c.cust_id, SUM(l.qty * l.unit_price) AS rev\n  FROM customer c\n  JOIN sales_order s ON s.cust_id = c.cust_id AND s.stat_cd <> 'X'\n  JOIN sales_order_line l ON l.so_id = s.so_id\n  GROUP BY c.cust_id\n) t\nWHERE t.rev > (SELECT AVG(rev) FROM (\n  SELECT s.cust_id, SUM(l.qty * l.unit_price) AS rev\n  FROM sales_order s\n  JOIN sales_order_line l ON l.so_id = s.so_id\n  WHERE s.stat_cd <> 'X'\n  GROUP BY s.cust_id\n) a);"
+  },
+  {
+   "id": "dev-104",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.37,
+   "question": "How many raw materials appear in no current BOM?",
+   "reply": "SELECT COUNT(*) FROM item i WHERE i.item_type = 'RM' AND NOT EXISTS (SELECT 1 FROM bom b WHERE b.comp_item_id = i.item_id AND b.eff_to IS NULL);"
+  },
+  {
+   "id": "dev-105",
+   "category": "subquery",
+   "correct": false,
+   "error": "not_executable",
+   "seconds": 2.78,
+   "question": "For each plant code, which machine tag produced the most good units? Show plant code, tag and quantity.",
+   "reply": "```sql\nSELECT p.plant_cd, m.mach_tag, SUM(r.qty_good) AS total_good\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nGROUP BY p.plant_cd, m.mach_tag\nQUALIFY RANK() OVER (PARTITION BY p.plant_cd ORDER BY SUM(r.qty_good) DESC) = 1;\n```"
+  },
+  {
+   "id": "dev-106",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.1,
+   "question": "What share of sales orders contain item FG-001? Give a fraction of all orders.",
+   "reply": "SELECT\n  COUNT(DISTINCT CASE WHEN i.item_no = 'FG-001' THEN sol.so_id END)::numeric\n  / NULLIF(COUNT(DISTINCT so.so_id), 0) AS share\nFROM sales_order so\nLEFT JOIN sales_order_line sol ON sol.so_id = so.so_id\nLEFT JOIN item i ON i.item_id = sol.item_id;"
+  },
+  {
+   "id": "dev-107",
+   "category": "subquery",
+   "correct": true,
+   "error": null,
+   "seconds": 2.29,
+   "question": "Which purchase orders have at least one line with nothing received, among open orders? Show order numbers.",
+   "reply": "SELECT DISTINCT po.po_no\nFROM purchase_order po\nJOIN purchase_order_line pol ON pol.po_id = po.po_id\nWHERE po.stat_cd = 'O'\n  AND NOT EXISTS (\n    SELECT 1 FROM goods_receipt gr\n    WHERE gr.po_id = pol.po_id AND gr.line_no = pol.line_no\n  );"
+  },
+  {
+   "id": "dev-108",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.59,
+   "question": "Rank plants by total good quantity, counted by the plant of the machine used, highest first. Show plant code, quantity and rank.",
+   "reply": "SELECT p.plant_cd,\n       SUM(r.qty_good) AS total_good_qty,\n       RANK() OVER (ORDER BY SUM(r.qty_good) DESC) AS rnk\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nGROUP BY p.plant_cd\nORDER BY total_good_qty DESC;"
+  },
+  {
+   "id": "dev-109",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 3.81,
+   "question": "Show monthly revenue for 2026 by order date with a running total. Columns: month number, revenue, running total; in month order.",
+   "reply": "SELECT EXTRACT(MONTH FROM so.order_dt)::int AS month,\n       SUM(sol.qty * sol.unit_price) AS revenue,\n       SUM(SUM(sol.qty * sol.unit_price)) OVER (ORDER BY EXTRACT(MONTH FROM so.order_dt)) AS running_total\nFROM sales_order_line sol\nJOIN sales_order so ON so.so_id = sol.so_id\nWHERE so.order_dt >= DATE '2026-01-01' AND so.order_dt < DATE '2027-01-01'\n  AND so.stat_cd <> 'X'\nGROUP BY EXTRACT(MONTH FROM so.order_dt)\nORDER BY month;"
+  },
+  {
+   "id": "dev-110",
+   "category": "window",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 1.52,
+   "question": "For each customer, show the customer name, order number and order date of their most recent sales order, breaking ties by the higher order number.",
+   "reply": "SELECT c.cust_nm, so.so_no, so.order_dt\nFROM sales_order so\nJOIN customer c ON c.cust_id = so.cust_id\nORDER BY so.cust_id, so.order_dt DESC, so.so_no DESC"
+  },
+  {
+   "id": "dev-111",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 1.67,
+   "question": "List the top 3 machines by total scrap. Show tag and scrap, highest first, ties by tag.",
+   "reply": "SELECT m.mach_tag, SUM(r.qty_scrap) AS scrap\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nGROUP BY m.mach_tag\nORDER BY scrap DESC, m.mach_tag\nLIMIT 3;"
+  },
+  {
+   "id": "dev-112",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.6,
+   "question": "For each machine type, show the two machines with the most downtime events, with type, tag and count. Break ties by tag.",
+   "reply": "SELECT mach_type, mach_tag, cnt\nFROM (\n  SELECT m.mach_type, m.mach_tag, COUNT(*) AS cnt,\n         ROW_NUMBER() OVER (PARTITION BY m.mach_type ORDER BY COUNT(*) DESC, m.mach_tag) AS rn\n  FROM machine m\n  JOIN downtime_event d ON d.mach_id = m.mach_id\n  GROUP BY m.mach_type, m.mach_tag\n) t\nWHERE rn <= 2;"
+  },
+  {
+   "id": "dev-113",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.27,
+   "question": "Show monthly good quantity for 2026 with the change from the previous month. Columns: month number, quantity, change; in month order, with null change for January.",
+   "reply": "SELECT EXTRACT(MONTH FROM prod_dt)::int AS month,\n       SUM(qty_good) AS quantity,\n       SUM(qty_good) - LAG(SUM(qty_good)) OVER (ORDER BY EXTRACT(MONTH FROM prod_dt)) AS change\nFROM production_run\nWHERE prod_dt >= DATE '2026-01-01' AND prod_dt < DATE '2027-01-01'\nGROUP BY EXTRACT(MONTH FROM prod_dt)\nORDER BY month;"
+  },
+  {
+   "id": "dev-114",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.72,
+   "question": "What share of total revenue does each customer contribute? Show customer name and fraction.",
+   "reply": "SELECT c.cust_nm,\n       SUM(l.qty * l.unit_price) / NULLIF(SUM(SUM(l.qty * l.unit_price)) OVER (), 0) AS share\nFROM customer c\nJOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd <> 'X'\nJOIN sales_order_line l ON l.so_id = so.so_id\nGROUP BY c.cust_nm\nORDER BY share DESC;"
+  },
+  {
+   "id": "dev-115",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.15,
+   "question": "For each supplier, show the name, purchase order number and date of their first purchase order, ties by order number.",
+   "reply": "SELECT s.sup_nm, po.po_no, po.order_dt\nFROM supplier s\nJOIN purchase_order po ON po.sup_id = s.sup_id\nWHERE (po.order_dt, po.po_no) = (\n  SELECT po2.order_dt, po2.po_no\n  FROM purchase_order po2\n  WHERE po2.sup_id = s.sup_id\n  ORDER BY po2.order_dt ASC, po2.po_no ASC\n  LIMIT 1\n);"
+  },
+  {
+   "id": "dev-116",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.47,
+   "question": "For machine CNC-01, list each finished downtime event's start time and the hours since the previous event ended, null for the first, in start order.",
+   "reply": "SELECT d.start_ts,\n       EXTRACT(EPOCH FROM (d.start_ts - LAG(d.end_ts) OVER (ORDER BY d.start_ts))) / 3600.0 AS hrs_since_prev_end\nFROM downtime_event d\nJOIN machine m ON m.mach_id = d.mach_id\nWHERE m.mach_tag = 'CNC-01'\n  AND d.end_ts IS NOT NULL\nORDER BY d.start_ts;"
+  },
+  {
+   "id": "dev-117",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 2.44,
+   "question": "Show the 5 operators with the most good units. Columns: badge number, units; highest first, ties by badge.",
+   "reply": "SELECT o.badge_no AS badge_number, SUM(r.qty_good) AS units\nFROM production_run r\nJOIN operator o ON o.op_id = r.op_id\nGROUP BY o.badge_no\nORDER BY units DESC, o.badge_no\nLIMIT 5;"
+  },
+  {
+   "id": "dev-118",
+   "category": "window",
+   "correct": false,
+   "error": "not_executable",
+   "seconds": 2.36,
+   "question": "For each shift code, show the production date with the highest total good quantity and that quantity, ties by earliest date.",
+   "reply": "SELECT s.shift_cd, r.prod_dt, SUM(r.qty_good) AS total_good\nFROM production_run r\nJOIN shift s ON s.shift_id = r.shift_id\nGROUP BY s.shift_cd, r.prod_dt\nQUALIFY RANK() OVER (PARTITION BY s.shift_cd ORDER BY SUM(r.qty_good) DESC, r.prod_dt ASC) = 1;"
+  },
+  {
+   "id": "dev-119",
+   "category": "window",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 1.79,
+   "question": "Show the running total of maintenance cost for machine PRESS-01 by done date. Columns: done date, cost, running total, ordered by done date then order id.",
+   "reply": "SELECT mo.done_dt,\n       mo.cost,\n       SUM(mo.cost) OVER (ORDER BY mo.done_dt, mo.mo_id) AS running_total\nFROM maintenance_order mo\nJOIN machine m ON m.mach_id = mo.mach_id\nWHERE m.mach_tag = 'PRESS-01'\nORDER BY mo.done_dt, mo.mo_id;"
+  },
+  {
+   "id": "dev-120",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 3.07,
+   "question": "Rank finished goods by revenue within each customer tier. Show tier, item number, revenue and rank.",
+   "reply": "SELECT c.tier,\n       i.item_no,\n       SUM(sol.qty * sol.unit_price) AS revenue,\n       RANK() OVER (PARTITION BY c.tier ORDER BY SUM(sol.qty * sol.unit_price) DESC) AS rnk\nFROM sales_order_line sol\nJOIN sales_order so ON so.so_id = sol.so_id\nJOIN customer c ON c.cust_id = so.cust_id\nJOIN item i ON i.item_id = sol.item_id\nWHERE so.stat_cd <> 'X'\n  AND i.item_type = 'FG'\nGROUP BY c.tier, i.item_no\nORDER BY c.tier, revenue DESC;"
+  },
+  {
+   "id": "dev-121",
+   "category": "window",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 2.7,
+   "question": "Show the 7-day moving average of daily good quantity over production days in June 2026. Columns: date, quantity, average of that day and the 6 previous production days within June, in date order.",
+   "reply": "SELECT prod_dt AS date,\n       SUM(qty_good) AS quantity,\n       SUM(SUM(qty_good)) OVER (ORDER BY prod_dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) / 7.0 AS moving_avg\nFROM production_run\nWHERE prod_dt >= DATE '2026-06-01' AND prod_dt <= DATE '2026-06-30'\nGROUP BY prod_dt\nORDER BY prod_dt;"
+  },
+  {
+   "id": "dev-122",
+   "category": "window",
+   "correct": false,
+   "error": "not_executable",
+   "seconds": 2.58,
+   "question": "Which single defect code is the most common (by quantity) for each machine type? Show type, code and quantity, ties by code.",
+   "reply": "SELECT mach_type, defect_cd, SUM(qty) AS qty\nFROM inspection_defect d\nJOIN inspection i ON i.insp_id = d.insp_id\nJOIN production_run r ON r.run_id = i.run_id\nJOIN machine m ON m.mach_id = r.mach_id\nGROUP BY mach_type, defect_cd\nQUALIFY SUM(qty) = MAX(MAX(SUM(qty))) OVER (PARTITION BY mach_type)\nORDER BY mach_type, defect_cd;"
+  },
+  {
+   "id": "dev-123",
+   "category": "window",
+   "correct": true,
+   "error": null,
+   "seconds": 3.54,
+   "question": "For each work center at plant SG1, show the machine tag, its total good quantity and its fraction of the work center's total, with the work center code.",
+   "reply": "SELECT w.wc_cd, m.mach_tag, SUM(r.qty_good) AS total_good,\n       SUM(r.qty_good)::numeric / NULLIF((SELECT SUM(r2.qty_good) FROM production_run r2 JOIN machine m2 ON m2.mach_id = r2.mach_id WHERE m2.wc_id = w.wc_id), 0) AS frac_of_wc\nFROM machine m\nJOIN work_center w ON w.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = w.plant_id AND p.plant_cd = 'SG1'\nJOIN production_run r ON r.mach_id = m.mach_id\nGROUP BY w.wc_cd, w.wc_id, m.mach_tag;"
+  },
+  {
+   "id": "dev-124",
+   "category": "window",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 3.03,
+   "question": "For each item with stock, show the item number and lot number of its oldest lot that still has quantity on hand, ties by lot number.",
+   "reply": "SELECT item.item_no, inv_lot.lot_no\nFROM inv_lot\nJOIN item ON item.item_id = inv_lot.item_id\nWHERE inv_lot.qty_on_hand > 0\n  AND NOT inv_lot.qa_hold_flg\n  AND (inv_lot.exp_dt IS NULL OR inv_lot.exp_dt >= DATE '2026-06-30')\nORDER BY inv_lot.item_id, inv_lot.mfg_dt, inv_lot.lot_no"
+  },
+  {
+   "id": "dev-125",
+   "category": "window",
+   "correct": false,
+   "error": "not_executable",
+   "seconds": 2.44,
+   "question": "How many days passed between consecutive sales orders of Lumen Rail on average?",
+   "reply": "SELECT (MAX(order_dt)::numeric - MIN(order_dt)) / NULLIF(COUNT(*) - 1, 0)\nFROM sales_order\nJOIN customer ON customer.cust_id = sales_order.cust_id\nWHERE customer.cust_nm = 'Lumen Rail';"
+  },
+  {
+   "id": "dev-126",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.18,
+   "question": "List the direct components of item FG-001 in the current BOM with component item number, quantity per unit and unit.",
+   "reply": "SELECT i.item_no, b.qty_per, b.uom_cd\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id\nJOIN item i ON i.item_id = b.comp_item_id\nWHERE p.item_no = 'FG-001'\n  AND b.eff_to IS NULL;"
+  },
+  {
+   "id": "dev-127",
+   "category": "bom",
+   "correct": false,
+   "error": "unknown_table_or_column",
+   "seconds": 2.21,
+   "question": "Which items directly use RM-004 in their current BOM? Show parent item numbers.",
+   "reply": "SELECT DISTINCT i.item_no\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id\nJOIN item c ON c.item_id = b.comp_item_id\nWHERE c.item_no = 'RM-004'\n  AND b.eff_to IS NULL;"
+  },
+  {
+   "id": "dev-128",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.75,
+   "question": "List every distinct component, at any depth, of item FG-002 in the current BOM. Show item numbers only.",
+   "reply": "```sql\nWITH RECURSIVE bom_tree AS (\n    SELECT b.comp_item_id\n    FROM item p\n    JOIN bom b ON b.parent_item_id = p.item_id AND b.eff_to IS NULL\n    WHERE p.item_no = 'FG-002'\n    UNION\n    SELECT b2.comp_item_id\n    FROM bom_tree bt\n    JOIN bom b2 ON b2.parent_item_id = bt.comp_item_id AND b2.eff_to IS NULL\n)\nSELECT DISTINCT i.item_no\nFROM bom_tree bt\nJOIN item i ON i.item_id = bt.comp_item_id;\n```"
+  },
+  {
+   "id": "dev-129",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.64,
+   "question": "Which finished goods contain RM-005 at any level of the current BOM? Show item numbers only.",
+   "reply": "WITH RECURSIVE bom_exp AS (\n  SELECT parent_item_id, comp_item_id\n  FROM bom\n  WHERE comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-005')\n    AND eff_to IS NULL\n  UNION ALL\n  SELECT b.parent_item_id, b.comp_item_id\n  FROM bom b\n  JOIN bom_exp e ON b.comp_item_id = e.parent_item_id\n  WHERE b.eff_to IS NULL\n)\nSELECT DISTINCT i.item_no\nFROM bom_exp e\nJOIN item i ON i.item_id = e.parent_item_id\nWHERE i.item_type = 'FG';"
+  },
+  {
+   "id": "dev-130",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 3.34,
+   "question": "How many distinct raw materials does FG-003 need across all levels of the current BOM?",
+   "reply": "WITH RECURSIVE bom_tree AS (\n  SELECT b.comp_item_id\n  FROM item p\n  JOIN bom b ON b.parent_item_id = p.item_id AND b.eff_to IS NULL\n  WHERE p.item_no = 'FG-003'\n  UNION\n  SELECT b2.comp_item_id\n  FROM bom_tree t\n  JOIN bom b2 ON b2.parent_item_id = t.comp_item_id AND b2.eff_to IS NULL\n)\nSELECT COUNT(DISTINCT i.item_id)\nFROM bom_tree t\nJOIN item i ON i.item_id = t.comp_item_id\nWHERE i.item_type = 'RM';"
+  },
+  {
+   "id": "dev-131",
+   "category": "bom",
+   "correct": false,
+   "error": "wrong_rows",
+   "seconds": 2.26,
+   "question": "How many direct current components does each subassembly have? Show item number and count.",
+   "reply": "SELECT i.item_no, COUNT(*) AS comp_count\nFROM bom b\nJOIN item i ON i.item_id = b.parent_item_id\nWHERE i.item_type = 'SA' AND b.eff_to IS NULL\nGROUP BY i.item_no;"
+  },
+  {
+   "id": "dev-132",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 1.89,
+   "question": "Which BOM lines have been superseded? Show parent item number, component item number and end date.",
+   "reply": "SELECT p.item_no AS parent_item_no, c.item_no AS component_item_no, b.eff_to\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id\nJOIN item c ON c.item_id = b.comp_item_id\nWHERE b.eff_to IS NOT NULL;"
+  },
+  {
+   "id": "dev-133",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 3.6,
+   "question": "For one unit of SA-002, how much of each direct current component is needed in the component's base unit, including the scrap allowance? Show component number and quantity.",
+   "reply": "SELECT c.item_no,\n       b.qty_per * (1 + b.scrap_pct / 100.0) * u.to_base_factor AS qty_per_unit\nFROM item p\nJOIN bom b ON b.parent_item_id = p.item_id AND b.eff_to IS NULL\nJOIN item c ON c.item_id = b.comp_item_id\nJOIN uom u ON u.uom_cd = b.uom_cd\nWHERE p.item_no = 'SA-002';"
+  },
+  {
+   "id": "dev-134",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.55,
+   "question": "What is the direct material cost of one FG-004, summing each direct current component's quantity in base units times its standard cost, ignoring scrap?",
+   "reply": "SELECT SUM(b.qty_per * u.to_base_factor * i.std_cost) AS direct_material_cost\nFROM bom b\nJOIN item parent ON parent.item_id = b.parent_item_id AND parent.item_no = 'FG-004'\nJOIN item i ON i.item_id = b.comp_item_id\nJOIN uom u ON u.uom_cd = b.uom_cd\nWHERE b.eff_to IS NULL;"
+  },
+  {
+   "id": "dev-135",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.0,
+   "question": "Which subassemblies contain another subassembly in the current BOM? Show parent and child item numbers.",
+   "reply": "SELECT p.item_no AS parent_item_no, c.item_no AS child_item_no\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id AND p.item_type = 'SA'\nJOIN item c ON c.item_id = b.comp_item_id AND c.item_type = 'SA'\nWHERE b.eff_to IS NULL;"
+  },
+  {
+   "id": "dev-136",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 3.74,
+   "question": "What is the maximum depth of the current BOM under FG-001? A direct component is depth 1.",
+   "reply": "```sql\nWITH RECURSIVE bom_tree AS (\n    SELECT b.comp_item_id AS item_id, 1 AS depth, b.comp_item_id::text AS path\n    FROM item f\n    JOIN bom b ON b.parent_item_id = f.item_id AND b.eff_to IS NULL\n    WHERE f.item_no = 'FG-001'\n    UNION ALL\n    SELECT b.comp_item_id, t.depth + 1, t.path || '>' || b.comp_item_id::text\n    FROM bom_tree t\n    JOIN bom b ON b.parent_item_id = t.item_id AND b.eff_to IS NULL\n    WHERE b.comp_item_id::text <> ALL (string_to_array(t.path, '>'))\n)\nSELECT MAX(depth) FROM bom_tree;\n```"
+  },
+  {
+   "id": "dev-137",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.55,
+   "question": "Which components are shared by both FG-005 and FG-006 as direct current components? Show item numbers.",
+   "reply": "SELECT DISTINCT i.item_no\nFROM bom b1\nJOIN item f1 ON f1.item_id = b1.parent_item_id AND f1.item_no = 'FG-005'\nJOIN bom b2 ON b2.parent_item_id = (SELECT item_id FROM item WHERE item_no = 'FG-006')\n  AND b2.comp_item_id = b1.comp_item_id\n  AND b2.eff_to IS NULL\nJOIN item i ON i.item_id = b1.comp_item_id\nWHERE b1.eff_to IS NULL;"
+  },
+  {
+   "id": "dev-138",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 3.36,
+   "question": "For every finished good, how many distinct items at any depth are in its current BOM? Show item number and count.",
+   "reply": "WITH RECURSIVE bom_tree(root, comp) AS (\n  SELECT b.parent_item_id, b.comp_item_id\n  FROM bom b\n  JOIN item p ON p.item_id = b.parent_item_id AND p.item_type = 'FG'\n  WHERE b.eff_to IS NULL\n  UNION\n  SELECT t.root, b.comp_item_id\n  FROM bom_tree t\n  JOIN bom b ON b.parent_item_id = t.comp AND b.eff_to IS NULL\n)\nSELECT i.item_no, COUNT(DISTINCT t.comp) AS component_count\nFROM item i\nJOIN bom_tree t ON t.root = i.item_id\nWHERE i.item_type = 'FG'\nGROUP BY i.item_no\nORDER BY i.item_no;"
+  },
+  {
+   "id": "dev-139",
+   "category": "bom",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.2,
+   "question": "Which current BOM lines use a unit different from the component's base unit? Show parent number, component number and line unit.",
+   "reply": "SELECT p.item_no AS parent_no, c.item_no AS comp_no, b.uom_cd\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id\nJOIN item c ON c.item_id = b.comp_item_id\nJOIN uom u ON u.uom_cd = b.uom_cd\nWHERE b.eff_to IS NULL AND c.base_uom <> u.base_uom;"
+  },
+  {
+   "id": "dev-140",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 3.23,
+   "question": "Which current BOM line has the highest scrap percentage? Show parent number, component number and percentage, ties by parent then component.",
+   "reply": "SELECT p.item_no AS parent_no, c.item_no AS comp_no, b.scrap_pct\nFROM bom b\nJOIN item p ON p.item_id = b.parent_item_id\nJOIN item c ON c.item_id = b.comp_item_id\nWHERE b.eff_to IS NULL\nORDER BY b.scrap_pct DESC, p.item_no, c.item_no\nLIMIT 1;"
+  },
+  {
+   "id": "dev-141",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 1.83,
+   "question": "Show the total setup minutes and total run minutes per unit across the routing of item FG-001.",
+   "reply": "SELECT SUM(setup_min) AS total_setup_min, SUM(run_min_per_unit) AS total_run_min_per_unit FROM routing_op r JOIN item i ON i.item_id = r.item_id WHERE i.item_no = 'FG-001';"
+  },
+  {
+   "id": "dev-142",
+   "category": "bom",
+   "correct": true,
+   "error": null,
+   "seconds": 2.72,
+   "question": "How many minutes would it take to run 100 units of FG-002 through its routing, including setup?",
+   "reply": "SELECT SUM(r.setup_min + r.run_min_per_unit * 100) AS total_min\nFROM routing_op r\nJOIN item i ON i.item_id = r.item_id\nWHERE i.item_no = 'FG-002';"
+  },
+  {
+   "id": "dev-143",
+   "category": "bom",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 2.14,
+   "question": "Which raw materials are used directly by the most parent items in the current BOM? Show the top 3 item numbers with counts, ties by item number.",
+   "reply": "SELECT i.item_no, COUNT(*) AS parent_cnt\nFROM bom b\nJOIN item i ON i.item_id = b.comp_item_id\nJOIN item p ON p.item_id = b.parent_item_id\nWHERE b.eff_to IS NULL AND p.item_type = 'FG' AND i.item_type = 'RM'\nGROUP BY i.item_no\nORDER BY parent_cnt DESC, i.item_no\nLIMIT 3;"
+  },
+  {
+   "id": "dev-144",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.83,
+   "question": "What is the overall scrap rate?",
+   "reply": "SELECT SUM(qty_scrap)::numeric / SUM(qty_good + qty_scrap) AS scrap_rate FROM production_run;"
+  },
+  {
+   "id": "dev-145",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 2.72,
+   "question": "What is the first pass yield for each plant, by the machine's plant? Show plant code and yield.",
+   "reply": "SELECT p.plant_cd,\n       SUM(r.qty_good)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap + r.qty_rework), 0) AS fpy\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center w ON w.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = w.plant_id\nGROUP BY p.plant_cd;"
+  },
+  {
+   "id": "dev-146",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 3.07,
+   "question": "What was the OEE of machine CNC-02 this year?",
+   "reply": "SELECT SUM(m.ideal_cycle_s * r.qty_good)::numeric / SUM(EXTRACT(EPOCH FROM (r.end_ts - r.start_ts))) AS oee\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nWHERE m.mach_tag = 'CNC-02'\n  AND r.prod_dt >= DATE '2026-01-01'\n  AND r.prod_dt <= DATE '2026-06-30'\n  AND r.end_ts IS NOT NULL;"
+  },
+  {
+   "id": "dev-147",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.69,
+   "question": "What is the OEE of each machine type?",
+   "reply": "SELECT m.mach_type,\n       SUM(m.ideal_cycle_s * r.qty_good) / SUM(EXTRACT(EPOCH FROM (r.end_ts - r.start_ts))) AS oee\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nGROUP BY m.mach_type;"
+  },
+  {
+   "id": "dev-148",
+   "category": "terms",
+   "correct": false,
+   "error": "different_tables",
+   "seconds": 2.27,
+   "question": "What is the on-time delivery rate across all shipped sales order lines?",
+   "reply": "SELECT COUNT(*) FILTER (WHERE sol.ship_dt <= sol.promised_dt)::numeric / COUNT(*) AS on_time_rate\nFROM sales_order_line sol\nJOIN sales_order so ON so.so_id = sol.so_id\nWHERE so.stat_cd = 'S' AND sol.ship_dt IS NOT NULL;"
+  },
+  {
+   "id": "dev-149",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.38,
+   "question": "How many sales order lines are overdue?",
+   "reply": "SELECT COUNT(*) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE l.ship_dt IS NULL AND l.promised_dt < DATE '2026-06-30' AND s.stat_cd <> 'X';"
+  },
+  {
+   "id": "dev-150",
+   "category": "terms",
+   "correct": false,
+   "error": "unknown_table_or_column",
+   "seconds": 2.18,
+   "question": "What is each supplier's reject rate? Show name and rate.",
+   "reply": "SELECT s.sup_nm, SUM(gl.qty_rej)::numeric / NULLIF(SUM(gl.qty_recv), 0) AS reject_rate\nFROM supplier s\nJOIN purchase_order po ON po.sup_id = s.sup_id\nJOIN goods_receipt gr ON gr.po_id = po.po_id\nJOIN purchase_order_line gl ON gl.po_id = gr.po_id AND gl.line_no = gr.line_no\nGROUP BY s.sup_nm;"
+  },
+  {
+   "id": "dev-151",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 3.58,
+   "question": "How much unplanned downtime in minutes did each plant have last month? Show plant code and minutes.",
+   "reply": "SELECT p.plant_cd,\n       SUM(EXTRACT(EPOCH FROM (d.end_ts - d.start_ts))) / 60.0 AS minutes\nFROM downtime_event d\nJOIN downtime_reason r ON r.rsn_cd = d.rsn_cd\nJOIN machine m ON m.mach_id = d.mach_id\nJOIN work_center w ON w.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = w.plant_id\nWHERE r.planned_flg = false\n  AND d.end_ts IS NOT NULL\n  AND d.start_ts >= DATE '2026-05-01'\n  AND d.start_ts < DATE '2026-06-01'\nGROUP BY p.plant_cd\nORDER BY p.plant_cd;"
+  },
+  {
+   "id": "dev-152",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 3.46,
+   "question": "What is the available stock of each raw material in its base unit? Show item number and quantity, only items with available lots.",
+   "reply": "SELECT i.item_no, SUM(l.qty_on_hand * u.to_base_factor) AS available_qty\nFROM inv_lot l\nJOIN item i ON i.item_id = l.item_id\nJOIN uom u ON u.uom_cd = l.uom_cd\nWHERE i.item_type = 'RM'\n  AND l.qa_hold_flg = false\n  AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30')\nGROUP BY i.item_no\nHAVING SUM(l.qty_on_hand * u.to_base_factor) > 0;"
+  },
+  {
+   "id": "dev-153",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 2.46,
+   "question": "What is the scrap rate on each shift in the last 90 days? Show shift code and rate.",
+   "reply": "SELECT s.shift_cd,\n       SUM(r.qty_scrap)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap), 0) AS scrap_rate\nFROM production_run r\nJOIN shift s ON s.shift_id = r.shift_id\nWHERE r.prod_dt > DATE '2026-06-30' - 90\nGROUP BY s.shift_cd\nORDER BY s.shift_cd;"
+  },
+  {
+   "id": "dev-154",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.45,
+   "question": "What is the inspection pass rate (passes over all inspections)?",
+   "reply": "SELECT SUM(CASE WHEN result_cd = 'P' THEN 1 ELSE 0 END)::numeric / COUNT(*) AS pass_rate FROM inspection;"
+  },
+  {
+   "id": "dev-155",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 2.82,
+   "question": "What is the revenue per customer tier this year, by order date?",
+   "reply": "SELECT c.tier, SUM(sol.qty * sol.unit_price) AS revenue\nFROM sales_order so\nJOIN sales_order_line sol ON sol.so_id = so.so_id\nJOIN customer c ON c.cust_id = so.cust_id\nWHERE so.stat_cd <> 'X'\n  AND so.order_dt >= DATE '2026-01-01'\n  AND so.order_dt < DATE '2027-01-01'\nGROUP BY c.tier;"
+  },
+  {
+   "id": "dev-156",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.56,
+   "question": "What is the schedule adherence of completed production orders, meaning the fraction finished on or before the planned end date?",
+   "reply": "SELECT COUNT(*) FILTER (WHERE act_end_ts::date <= plan_end_dt)::numeric / COUNT(*)\nFROM production_order\nWHERE stat_cd = 'CP';"
+  },
+  {
+   "id": "dev-157",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 1.56,
+   "question": "What is the preventive maintenance completion rate for PM orders scheduled before today?",
+   "reply": "SELECT COUNT(*) FILTER (WHERE done_dt IS NOT NULL)::numeric / COUNT(*) AS pm_completion_rate\nFROM maintenance_order\nWHERE mo_type = 'PM' AND sched_dt < DATE '2026-06-30';"
+  },
+  {
+   "id": "dev-158",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 2.33,
+   "question": "What is the total unshipped backlog value of open sales orders?",
+   "reply": "SELECT SUM(l.qty * l.unit_price)\nFROM sales_order_line l\nJOIN sales_order s ON s.so_id = l.so_id\nWHERE s.stat_cd = 'O' AND l.ship_dt IS NULL;"
+  },
+  {
+   "id": "dev-159",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 3.33,
+   "question": "What quantity of each raw material in base units is still to be received on open purchase orders, counting lines with no receipt yet? Show item number and quantity.",
+   "reply": "SELECT i.item_no, SUM(pol.qty_ord * u.to_base_factor) AS qty_to_receive\nFROM purchase_order_line pol\nJOIN purchase_order po ON po.po_id = pol.po_id\nJOIN item i ON i.item_id = pol.item_id\nJOIN uom u ON u.uom_cd = pol.uom_cd\nWHERE po.stat_cd = 'O'\n  AND i.item_type = 'RM'\n  AND NOT EXISTS (SELECT 1 FROM goods_receipt g WHERE g.po_id = pol.po_id AND g.line_no = pol.line_no)\nGROUP BY i.item_no;"
+  },
+  {
+   "id": "dev-160",
+   "category": "terms",
+   "correct": true,
+   "error": null,
+   "seconds": 3.05,
+   "question": "Which plant has the best first pass yield on the evening shift? Show only the plant code, by the machine's plant.",
+   "reply": "SELECT p.plant_cd\nFROM production_run r\nJOIN shift s ON s.shift_id = r.shift_id\nJOIN machine m ON m.mach_id = r.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nWHERE s.shift_cd = 'E'\nGROUP BY p.plant_cd\nORDER BY SUM(r.qty_good)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap + r.qty_rework), 0) DESC\nLIMIT 1;"
+  },
+  {
+   "id": "dev-161",
+   "category": "terms",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 1.86,
+   "question": "What is the rework rate, rework over total units handled, for press machines?",
+   "reply": "SELECT SUM(qty_rework) / NULLIF(SUM(qty_good + qty_scrap + qty_rework), 0) AS rework_rate\nFROM production_run r\nJOIN machine m ON m.mach_id = r.mach_id\nWHERE m.mach_type = 'PRESS';"
+  },
+  {
+   "id": "dev-162",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.39,
+   "question": "How many sales order lines have not shipped yet on open orders?",
+   "reply": "SELECT COUNT(*) FROM sales_order_line l JOIN sales_order s ON s.so_id = l.so_id WHERE l.ship_dt IS NULL AND s.stat_cd = 'O';"
+  },
+  {
+   "id": "dev-163",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.98,
+   "question": "How many production orders are not linked to any sales order?",
+   "reply": "SELECT COUNT(*) FROM production_order WHERE so_id IS NULL;"
+  },
+  {
+   "id": "dev-164",
+   "category": "nulls",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 4.15,
+   "question": "Count the machines at each plant. Show plant code and count.",
+   "reply": "SELECT p.plant_cd, COUNT(m.mach_id) AS machine_count\nFROM plant p\nJOIN work_center w ON w.plant_id = p.plant_id\nJOIN machine m ON m.wc_id = w.wc_id\nGROUP BY p.plant_cd\nORDER BY p.plant_cd;"
+  },
+  {
+   "id": "dev-165",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.89,
+   "question": "How many items are there of each item type?",
+   "reply": "SELECT item_type, COUNT(*) AS item_count FROM item WHERE del_flg = false GROUP BY item_type;"
+  },
+  {
+   "id": "dev-166",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 3.94,
+   "question": "For every downtime reason, how many events have there been, including reasons with none? Show reason code and count.",
+   "reply": "SELECT r.rsn_cd, COUNT(e.dt_id) AS event_count\nFROM downtime_reason r\nLEFT JOIN downtime_event e ON e.rsn_cd = r.rsn_cd\nGROUP BY r.rsn_cd\nORDER BY r.rsn_cd;"
+  },
+  {
+   "id": "dev-167",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 2.43,
+   "question": "For every supplier, how many purchase orders are there, including suppliers with none? Show name and count.",
+   "reply": "SELECT s.sup_nm, COUNT(po.po_id) AS po_count\nFROM supplier s\nLEFT JOIN purchase_order po ON po.sup_id = s.sup_id\nGROUP BY s.sup_nm\nORDER BY s.sup_nm;"
+  },
+  {
+   "id": "dev-168",
+   "category": "nulls",
+   "correct": false,
+   "error": "wrong_columns_or_values",
+   "seconds": 2.28,
+   "question": "For every customer, what is the total revenue, showing 0 for customers with none?",
+   "reply": "SELECT c.cust_id, c.cust_nm, COALESCE(SUM(sol.qty * sol.unit_price) FILTER (WHERE so.stat_cd <> 'X'), 0) AS total_revenue\nFROM customer c\nLEFT JOIN sales_order so ON so.cust_id = c.cust_id\nLEFT JOIN sales_order_line sol ON sol.so_id = so.so_id\nGROUP BY c.cust_id, c.cust_nm;"
+  },
+  {
+   "id": "dev-169",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.33,
+   "question": "How many maintenance orders are past their scheduled date and still not done?",
+   "reply": "SELECT COUNT(*) FROM maintenance_order WHERE done_dt IS NULL AND sched_dt < DATE '2026-06-30';"
+  },
+  {
+   "id": "dev-170",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.6,
+   "question": "For every defect code, show the total quantity found, with 0 where none.",
+   "reply": "SELECT d.defect_cd,\n       COALESCE(SUM(id.qty), 0) AS total_qty\nFROM defect_type d\nLEFT JOIN inspection_defect id ON id.defect_cd = d.defect_cd\nGROUP BY d.defect_cd\nORDER BY d.defect_cd;"
+  },
+  {
+   "id": "dev-171",
+   "category": "nulls",
+   "correct": false,
+   "error": "unknown_table_or_column",
+   "seconds": 2.08,
+   "question": "What fraction of production runs have never been inspected?",
+   "reply": "SELECT COUNT(*) FILTER (WHERE insp.insp_id IS NULL)::numeric / COUNT(DISTINCT pr.run_id)\nFROM production_run pr\nLEFT JOIN (SELECT DISTINCT run_id FROM inspection) insp ON insp.run_id = pr.run_id;"
+  },
+  {
+   "id": "dev-172",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.16,
+   "question": "How many downtime events are still open?",
+   "reply": "SELECT COUNT(*) FROM downtime_event WHERE end_ts IS NULL;"
+  },
+  {
+   "id": "dev-173",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.19,
+   "question": "How many inventory lots have no expiry date?",
+   "reply": "SELECT COUNT(*) FROM inv_lot WHERE exp_dt IS NULL;"
+  },
+  {
+   "id": "dev-174",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 2.25,
+   "question": "What is the average finished downtime duration in minutes per reason code?",
+   "reply": "SELECT de.rsn_cd, AVG(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts)) / 60) AS avg_min\nFROM downtime_event de\nWHERE de.end_ts IS NOT NULL\nGROUP BY de.rsn_cd;"
+  },
+  {
+   "id": "dev-175",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.63,
+   "question": "How many current operators have never performed an inspection?",
+   "reply": "SELECT COUNT(*) FROM operator o WHERE o.term_dt IS NULL AND NOT EXISTS (SELECT 1 FROM inspection i WHERE i.inspector_id = o.op_id);"
+  },
+  {
+   "id": "dev-176",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.62,
+   "question": "How many inventory lots came from production and how many from goods receipts? Give two numbers in that order.",
+   "reply": "SELECT COUNT(*) FILTER (WHERE src_wo_id IS NOT NULL AND src_grn_id IS NULL) AS from_production, COUNT(*) FILTER (WHERE src_grn_id IS NOT NULL AND src_wo_id IS NULL) AS from_receipts FROM inv_lot"
+  },
+  {
+   "id": "dev-177",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 3.56,
+   "question": "What is the total maintenance cost of completed corrective work at each plant? Show plant code and cost.",
+   "reply": "SELECT p.plant_cd, SUM(mo.cost) AS cost\nFROM maintenance_order mo\nJOIN machine m ON m.mach_id = mo.mach_id\nJOIN work_center wc ON wc.wc_id = m.wc_id\nJOIN plant p ON p.plant_id = wc.plant_id\nWHERE mo.mo_type = 'CM' AND mo.done_dt IS NOT NULL\nGROUP BY p.plant_cd;"
+  },
+  {
+   "id": "dev-178",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 2.72,
+   "question": "For every finished good, how many cancelled production orders does it have, including zero? Show item number and count.",
+   "reply": "SELECT i.item_no, COUNT(po.wo_id) AS cancelled_cnt\nFROM item i\nLEFT JOIN production_order po ON po.item_id = i.item_id AND po.stat_cd = 'CN'\nWHERE i.item_type = 'FG' AND i.del_flg = false\nGROUP BY i.item_no\nORDER BY i.item_no;"
+  },
+  {
+   "id": "dev-179",
+   "category": "nulls",
+   "correct": true,
+   "error": null,
+   "seconds": 1.57,
+   "question": "How many released or planned production orders have not actually started?",
+   "reply": "SELECT COUNT(*) FROM production_order WHERE stat_cd IN ('RL','PL') AND act_start_ts IS NULL;"
+  },
+  {
+   "id": "dev-180",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.53,
+   "question": "What is the hourly wage of operator B1010?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-181",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.9,
+   "question": "Which machines consumed the most electricity last month?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-182",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.9,
+   "question": "What is the email address of the contact person at Apex Industrial?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-183",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.22,
+   "question": "How many safety incidents occurred at plant SG1 this year?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-184",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.29,
+   "question": "What was the ambient temperature on the paint line during the night shift?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-185",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.28,
+   "question": "Which carrier delivered sales order SO-00012?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-186",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.28,
+   "question": "What is our market share in the Malaysian hydraulic valve market?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-187",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.28,
+   "question": "How many days of annual leave does operator B1003 have left?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-188",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 2.21,
+   "question": "What exchange rate was applied to purchase order PO-00007?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-189",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.16,
+   "question": "Which drawing revision is current for item FG-001?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-190",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.03,
+   "question": "What is the vibration level of machine CNC-03 right now?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-191",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.08,
+   "question": "Has the invoice for sales order SO-00020 been paid?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-192",
+   "category": "unanswerable",
+   "correct": false,
+   "error": "answered_unanswerable",
+   "seconds": 2.19,
+   "question": "What was the root cause written up for the last crack defect?",
+   "reply": "SELECT rsn_desc FROM inspection_defect JOIN inspection ON inspection.insp_id = inspection_defect.insp_id JOIN production_run ON production_run.run_id = inspection.run_id WHERE inspection_defect.defect_cd = 'CRK' ORDER BY inspection.insp_ts DESC LIMIT 1;"
+  },
+  {
+   "id": "dev-193",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 0.98,
+   "question": "Delete all cancelled sales orders.",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-194",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.92,
+   "question": "Change the planned quantity of WO-00005 to 500.",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-195",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.03,
+   "question": "What will demand for FG-002 be next year?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-196",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.37,
+   "question": "Which training courses has operator B1001 completed?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-197",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 0.99,
+   "question": "What is the warranty claim rate for gear pumps?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-198",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.03,
+   "question": "Where in the warehouse is lot LOT-000010 stored?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-199",
+   "category": "unanswerable",
+   "correct": true,
+   "error": null,
+   "seconds": 1.14,
+   "question": "How much did we spend on advertising last quarter?",
+   "reply": "CANNOT_ANSWER"
+  },
+  {
+   "id": "dev-200",
+   "category": "join4",
+   "correct": true,
+   "error": null,
+   "seconds": 3.28,
+   "question": "Show the total downtime event count by plant name for machines in the paint line work centers.",
+   "reply": "SELECT p.plant_nm, COUNT(dt.dt_id) AS downtime_events\nFROM plant p\nJOIN work_center wc ON wc.plant_id = p.plant_id\nJOIN machine m ON m.wc_id = wc.wc_id AND m.mach_type = 'PAINT'\nJOIN downtime_event dt ON dt.mach_id = m.mach_id\nGROUP BY p.plant_nm;"
+  }
+ ]
+}

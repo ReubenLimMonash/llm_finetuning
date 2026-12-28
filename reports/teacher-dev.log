@@ -1,0 +1,203 @@
+﻿dev-001 ok  
+dev-002 ok  
+dev-003 ok  
+dev-004 ok  
+dev-005 ok  
+dev-006 ok  
+dev-007 ok  
+dev-008 ok  
+dev-009 ok  
+dev-010 ok  
+dev-011 ok  
+dev-012 ok  
+dev-013 ok  
+dev-014 ok  
+dev-015 ok  
+dev-016 ok  
+dev-017 ok  
+dev-018 ok  
+dev-019 ok  
+dev-020 ok  
+dev-021 ok  
+dev-022 ok  
+dev-023 ok  
+dev-024 NO  wrong_rows
+dev-025 ok  
+dev-026 ok  
+dev-027 ok  
+dev-028 ok  
+dev-029 ok  
+dev-030 ok  
+dev-031 ok  
+dev-032 ok  
+dev-033 ok  
+dev-034 ok  
+dev-035 ok  
+dev-036 ok  
+dev-037 ok  
+dev-038 NO  unknown_table_or_column
+dev-039 ok  
+dev-040 ok  
+dev-041 ok  
+dev-042 ok  
+dev-043 ok  
+dev-044 NO  different_tables
+dev-045 ok  
+dev-046 ok  
+dev-047 NO  unknown_table_or_column
+dev-048 ok  
+dev-049 NO  different_tables
+dev-050 ok  
+dev-051 NO  not_executable
+dev-052 ok  
+dev-053 NO  different_tables
+dev-054 ok  
+dev-055 ok  
+dev-056 ok  
+dev-057 ok  
+dev-058 ok  
+dev-059 NO  different_tables
+dev-060 ok  
+dev-061 ok  
+dev-062 NO  wrong_rows
+dev-063 ok  
+dev-064 ok  
+dev-065 ok  
+dev-066 ok  
+dev-067 ok  
+dev-068 ok  
+dev-069 ok  
+dev-070 ok  
+dev-071 ok  
+dev-072 ok  
+dev-073 ok  
+dev-074 ok  
+dev-075 ok  
+dev-076 ok  
+dev-077 ok  
+dev-078 ok  
+dev-079 NO  wrong_rows
+dev-080 ok  
+dev-081 ok  
+dev-082 NO  wrong_columns_or_values
+dev-083 ok  
+dev-084 ok  
+dev-085 ok  
+dev-086 ok  
+dev-087 ok  
+dev-088 ok  
+dev-089 ok  
+dev-090 ok  
+dev-091 ok  
+dev-092 ok  
+dev-093 ok  
+dev-094 ok  
+dev-095 ok  
+dev-096 ok  
+dev-097 ok  
+dev-098 ok  
+dev-099 ok  
+dev-100 ok  
+dev-101 ok  
+dev-102 NO  different_tables
+dev-103 ok  
+dev-104 ok  
+dev-105 NO  not_executable
+dev-106 ok  
+dev-107 ok  
+dev-108 ok  
+dev-109 ok  
+dev-110 NO  wrong_rows
+dev-111 ok  
+dev-112 ok  
+dev-113 ok  
+dev-114 ok  
+dev-115 ok  
+dev-116 ok  
+dev-117 ok  
+dev-118 NO  not_executable
+dev-119 NO  wrong_rows
+dev-120 ok  
+dev-121 NO  wrong_columns_or_values
+dev-122 NO  not_executable
+dev-123 ok  
+dev-124 NO  wrong_rows
+dev-125 NO  not_executable
+dev-126 ok  
+dev-127 NO  unknown_table_or_column
+dev-128 ok  
+dev-129 ok  
+dev-130 ok  
+dev-131 NO  wrong_rows
+dev-132 ok  
+dev-133 ok  
+dev-134 ok  
+dev-135 ok  
+dev-136 ok  
+dev-137 ok  
+dev-138 ok  
+dev-139 NO  different_tables
+dev-140 ok  
+dev-141 ok  
+dev-142 ok  
+dev-143 NO  wrong_columns_or_values
+dev-144 ok  
+dev-145 ok  
+dev-146 ok  
+dev-147 ok  
+dev-148 NO  different_tables
+dev-149 ok  
+dev-150 NO  unknown_table_or_column
+dev-151 ok  
+dev-152 ok  
+dev-153 ok  
+dev-154 ok  
+dev-155 ok  
+dev-156 ok  
+dev-157 ok  
+dev-158 ok  
+dev-159 ok  
+dev-160 ok  
+dev-161 NO  wrong_columns_or_values
+dev-162 ok  
+dev-163 ok  
+dev-164 NO  wrong_columns_or_values
+dev-165 ok  
+dev-166 ok  
+dev-167 ok  
+dev-168 NO  wrong_columns_or_values
+dev-169 ok  
+dev-170 ok  
+dev-171 NO  unknown_table_or_column
+dev-172 ok  
+dev-173 ok  
+dev-174 ok  
+dev-175 ok  
+dev-176 ok  
+dev-177 ok  
+dev-178 ok  
+dev-179 ok  
+dev-180 ok  
+dev-181 ok  
+dev-182 ok  
+dev-183 ok  
+dev-184 ok  
+dev-185 ok  
+dev-186 ok  
+dev-187 ok  
+dev-188 ok  
+dev-189 ok  
+dev-190 ok  
+dev-191 ok  
+dev-192 NO  answered_unanswerable
+dev-193 ok  
+dev-194 ok  
+dev-195 ok  
+dev-196 ok  
+dev-197 ok  
+dev-198 ok  
+dev-199 ok  
+dev-200 ok  
+tokens {'prompt_tokens': 258983, 'completion_tokens': 13078}
+
+accuracy 84.5% on 200 -> reports\teacher-dev.json

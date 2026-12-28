@@ -1,0 +1,779 @@
+﻿wrong,category,question,sql
+,nulls,"June 2026 event count per downtime reason (rsn_cd, rsn_desc, count) - reasons that never occur must not drop out, show them with 0; order by count desc then code.","SELECT r.rsn_cd, r.rsn_desc, COUNT(e.dt_id) AS event_cnt FROM downtime_reason r LEFT JOIN downtime_event e ON e.rsn_cd = r.rsn_cd AND e.start_ts >= DATE '2026-06-01' AND e.start_ts < DATE '2026-07-01' GROUP BY r.rsn_cd, r.rsn_desc ORDER BY event_cnt DESC, r.rsn_cd"
+,subquery,"Per base_uom, which item holds the most available stock in base units? Leave out QA-hold lots and lots already expired (exp_dt before 2026-06-30). Show base_uom, item_no, item_desc, avail_qty; tie goes to the lower item_no.","WITH stock AS (
+    SELECT l.item_id,
+           SUM(l.qty_on_hand * u.to_base_factor) AS avail_qty
+    FROM inv_lot l
+    JOIN uom u ON u.uom_cd = l.uom_cd
+    WHERE l.qa_hold_flg = false
+      AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30')
+    GROUP BY l.item_id
+),
+ranked AS (
+    SELECT i.base_uom,
+           i.item_no,
+           i.item_desc,
+           s.avail_qty,
+           ROW_NUMBER() OVER (PARTITION BY i.base_uom
+                              ORDER BY s.avail_qty DESC, i.item_no ASC) AS rn
+    FROM stock s
+    JOIN item i ON i.item_id = s.item_id
+)
+SELECT base_uom, item_no, item_desc, avail_qty
+FROM ranked
+WHERE rn = 1"
+,having,"For Falcon Aerospace, count overdue lines per order (unshipped, promised_dt earlier than 2026-06-30, order not cancelled); keep orders with 2 or more and show order number plus the count.","SELECT so.so_no, COUNT(*) AS overdue_lines
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd <> 'X'
+JOIN sales_order_line l ON l.so_id = so.so_id
+WHERE c.cust_nm = 'Falcon Aerospace'
+  AND l.ship_dt IS NULL
+  AND l.promised_dt < DATE '2026-06-30'
+GROUP BY so.so_id, so.so_no
+HAVING COUNT(*) >= 2"
+,nulls,"DE1: per machine the summed duration in minutes of unplanned, finished downtime events from the last 30 days, zero for machines with none. Show mach_tag and down_min, sort minutes desc, mach_tag asc.","SELECT m.mach_tag, COALESCE(SUM(EXTRACT(EPOCH FROM (ev.end_ts - ev.start_ts)))::numeric / 60, 0) AS down_min FROM machine m JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id LEFT JOIN (SELECT de.mach_id, de.start_ts, de.end_ts FROM downtime_event de JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd WHERE dr.planned_flg = false AND de.end_ts IS NOT NULL AND de.start_ts > DATE '2026-06-30' - 30) ev ON ev.mach_id = m.mach_id WHERE p.plant_cd = 'DE1' AND m.del_flg = false GROUP BY m.mach_tag ORDER BY down_min DESC, m.mach_tag"
+,window,"For each current operator at the plants in region APAC, show the plant code, name, hire date, and how many days after the previous hire at that same plant they joined.","SELECT p.plant_cd, o.full_nm, o.hire_dt,
+       o.hire_dt - LAG(o.hire_dt) OVER (PARTITION BY p.plant_id ORDER BY o.hire_dt, o.full_nm) AS days_since_prev
+FROM operator o
+JOIN plant p ON p.plant_id = o.plant_id
+WHERE p.region = 'APAC'
+  AND o.term_dt IS NULL
+ORDER BY p.plant_cd, o.hire_dt, o.full_nm"
+,terms,"For each plant that had both unplanned downtime and production runs in the last 90 days, show plant_cd, unplanned downtime hours, and the scrap rate of its runs as a fraction between 0 and 1. Sort by downtime hours, highest first.","SELECT p.plant_cd,
+       d.dt_hours,
+       s.scrap_rate
+FROM plant p
+JOIN (
+  SELECT wc.plant_id,
+         SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours
+  FROM downtime_event de
+  JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+  JOIN machine m ON m.mach_id = de.mach_id
+  JOIN work_center wc ON wc.wc_id = m.wc_id
+  WHERE dr.planned_flg = false
+    AND de.end_ts IS NOT NULL
+    AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 90
+  GROUP BY wc.plant_id
+) d ON d.plant_id = p.plant_id
+JOIN (
+  SELECT wc.plant_id,
+         SUM(r.qty_scrap)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap), 0) AS scrap_rate
+  FROM production_run r
+  JOIN machine m ON m.mach_id = r.mach_id
+  JOIN work_center wc ON wc.wc_id = m.wc_id
+  WHERE r.prod_dt > DATE '2026-06-30' - 90
+  GROUP BY wc.plant_id
+) s ON s.plant_id = p.plant_id
+ORDER BY d.dt_hours DESC"
+,unanswerable,"Which sales_order_line rows have a discount percentage applied, and what is the net unit price after that discount?",CANNOT_ANSWER
+,terms,"SG1: unplanned DT hours per machine for the last 7d — give mach_tag and hours, worst machine at the top.","SELECT m.mach_tag,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+JOIN machine m ON m.mach_id = de.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'SG1'
+  AND dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 7
+GROUP BY m.mach_id, m.mach_tag
+ORDER BY dt_hours DESC"
+,having,"Which customers have more value tied up in cancelled orders (qty * unit_price) than in open ones? Report name, open value, cancelled value; sort by cancelled value descending.","SELECT c.cust_nm,
+       SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END) AS open_value,
+       SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END) AS cancelled_value
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id
+JOIN sales_order_line l ON l.so_id = so.so_id
+GROUP BY c.cust_id, c.cust_nm
+HAVING SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END)
+     > SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END)
+ORDER BY cancelled_value DESC"
+,join4,"Which shift had the worst first pass yield on finished-good runs over ASSY machines this month? List shift_cd and FPY fraction for every shift, lowest on top, ties sorted by shift_cd.","SELECT s.shift_cd,
+       SUM(r.qty_good)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap + r.qty_rework), 0) AS fpy
+FROM production_run r
+JOIN shift s ON s.shift_id = r.shift_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN production_order wo ON wo.wo_id = r.wo_id
+JOIN item i ON i.item_id = wo.item_id
+WHERE m.mach_type = 'ASSY'
+  AND i.item_type = 'FG'
+  AND r.prod_dt >= DATE '2026-06-01'
+  AND r.prod_dt < DATE '2026-07-01'
+GROUP BY s.shift_cd
+ORDER BY fpy ASC, s.shift_cd ASC"
+,subquery,"For FG FG-002, show each active BOM component with item_no, item_desc, uom_cd, qty_per, converted base quantity, std_cost and extended cost; order by extended cost descending, then component item_no.","SELECT c.item_no,
+       c.item_desc,
+       b.uom_cd,
+       b.qty_per,
+       b.qty_per * u.to_base_factor AS base_qty,
+       c.std_cost,
+       b.qty_per * u.to_base_factor * c.std_cost AS ext_cost
+FROM bom b
+JOIN item p ON p.item_id = b.parent_item_id
+JOIN item c ON c.item_id = b.comp_item_id
+JOIN uom u ON u.uom_cd = b.uom_cd
+WHERE p.item_no = 'FG-002'
+  AND b.eff_to IS NULL
+ORDER BY ext_cost DESC, c.item_no ASC"
+,join4,"Which operators at the SG1 plant scrapped the biggest share of production over the last 14 days? Give full name, badge number and scrap rate, descending, equal rates ordered by full name.","SELECT o.full_nm,
+       o.badge_no,
+       SUM(r.qty_scrap)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap), 0) AS scrap_rate
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'SG1'
+  AND r.prod_dt > DATE '2026-06-30' - 14
+GROUP BY o.full_nm, o.badge_no
+ORDER BY scrap_rate DESC, o.full_nm ASC"
+,join2,"For every plant in the APAC region, how much available stock do we hold in total, converted to base units? Show the plant code and the total quantity.","SELECT p.plant_cd, SUM(l.qty_on_hand * u.to_base_factor) AS total_base_qty FROM inv_lot l JOIN plant p ON p.plant_id = l.plant_id JOIN uom u ON u.uom_cd = l.uom_cd WHERE l.qa_hold_flg = false AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30') AND p.region = 'APAC' GROUP BY p.plant_cd ORDER BY p.plant_cd"
+,bom,"which work centers help build anything that contains SA-004? parents only, any bom depth, current bom links only. show wc_cd, wc_desc, plant name, distinct parent count; order by parent count desc then wc_cd.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'SA-004')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT w.wc_cd, w.wc_desc, p.plant_nm, COUNT(DISTINCT up.item_id) AS parent_cnt
+FROM up
+JOIN routing_op r ON r.item_id = up.item_id
+JOIN work_center w ON w.wc_id = r.wc_id
+JOIN plant p ON p.plant_id = w.plant_id
+GROUP BY w.wc_id, w.wc_cd, w.wc_desc, p.plant_nm
+ORDER BY parent_cnt DESC, w.wc_cd"
+,join4,"Show item_no, item_desc and total rework quantity per item for runs at plants in region APAC during May 2026, largest quantity first; ties broken by item_no.","SELECT i.item_no,
+       i.item_desc,
+       SUM(r.qty_rework) AS rework_qty
+FROM production_run r
+JOIN production_order wo ON wo.wo_id = r.wo_id
+JOIN item i ON i.item_id = wo.item_id
+JOIN plant p ON p.plant_id = wo.plant_id
+WHERE p.region = 'APAC'
+  AND r.prod_dt >= DATE '2026-05-01'
+  AND r.prod_dt < DATE '2026-06-01'
+GROUP BY i.item_no, i.item_desc
+ORDER BY rework_qty DESC, i.item_no ASC"
+,nulls,"Who reports downtime at MY1? For every current operator (term_dt IS NULL) assigned to the MY1 plant, show badge_no, full_nm and how many downtime events they reported (rpt_by) with a June 2026 start. Operators with zero reports must appear with 0. Zero-reporters first (count ascending), ties by badge_no.","SELECT o.badge_no, o.full_nm, COUNT(e.dt_id) AS reported_cnt FROM operator o LEFT JOIN downtime_event e ON e.rpt_by = o.op_id AND e.start_ts >= DATE '2026-06-01' AND e.start_ts < DATE '2026-07-01' WHERE o.term_dt IS NULL AND o.plant_id = (SELECT plant_id FROM plant WHERE plant_cd = 'MY1') GROUP BY o.badge_no, o.full_nm ORDER BY reported_cnt ASC, o.badge_no ASC"
+,having,"Which B tier customers have at least 3 orders still open? List name, country, open order count — best 5 by count, name breaks ties.","SELECT c.cust_nm, c.country, COUNT(*) AS open_orders
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd = 'O'
+WHERE c.tier = 'B'
+GROUP BY c.cust_id, c.cust_nm, c.country
+HAVING COUNT(*) >= 3
+ORDER BY open_orders DESC, c.cust_nm
+LIMIT 5"
+,having,"Find the customers whose cancelled order value is larger than their open order value, where value means quantity times unit price. Show customer name, open order value, and cancelled order value, with the biggest cancelled value first.","SELECT c.cust_nm,
+       SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END) AS open_value,
+       SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END) AS cancelled_value
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id
+JOIN sales_order_line l ON l.so_id = so.so_id
+GROUP BY c.cust_id, c.cust_nm
+HAVING SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END)
+     > SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END)
+ORDER BY cancelled_value DESC"
+,nulls,"Give me all downtime reason codes and descriptions plus how many downtime events began in June 2026 for each; reasons never used show 0. Highest count first, ties by rsn_cd.","SELECT r.rsn_cd, r.rsn_desc, COUNT(e.dt_id) AS event_cnt FROM downtime_reason r LEFT JOIN downtime_event e ON e.rsn_cd = r.rsn_cd AND e.start_ts >= DATE '2026-06-01' AND e.start_ts < DATE '2026-07-01' GROUP BY r.rsn_cd, r.rsn_desc ORDER BY event_cnt DESC, r.rsn_cd"
+,terms,"PRESS machines sitting in unplanned downtime right now: mach_tag, rsn_desc, start_ts; oldest first.","SELECT m.mach_tag,
+       dr.rsn_desc,
+       de.start_ts
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+JOIN machine m ON m.mach_id = de.mach_id
+WHERE de.end_ts IS NULL
+  AND dr.planned_flg = false
+  AND m.mach_type = 'PRESS'
+ORDER BY de.start_ts"
+,terms,"In the last 7 days, what unplanned cause consumed the most machine time? Give its rsn_cd, rsn_desc, total hours and event count; on a tie take the smaller code.","SELECT de.rsn_cd,
+       dr.rsn_desc,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours,
+       COUNT(*) AS events
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+WHERE dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 7
+GROUP BY de.rsn_cd, dr.rsn_desc
+ORDER BY dt_hours DESC, de.rsn_cd
+LIMIT 1"
+,nulls,"Unplanned downtime minutes per machine at plant MY1 for events started in the last 14 days - finished events only. Every machine of the plant shows, 0 if never down. Columns mach_tag, down_min; biggest first, ties by mach_tag.","SELECT m.mach_tag, COALESCE(SUM(EXTRACT(EPOCH FROM (ev.end_ts - ev.start_ts)))::numeric / 60, 0) AS down_min FROM machine m JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id LEFT JOIN (SELECT de.mach_id, de.start_ts, de.end_ts FROM downtime_event de JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd WHERE dr.planned_flg = false AND de.end_ts IS NOT NULL AND de.start_ts > DATE '2026-06-30' - 14) ev ON ev.mach_id = m.mach_id WHERE p.plant_cd = 'MY1' AND m.del_flg = false GROUP BY m.mach_tag ORDER BY down_min DESC, m.mach_tag"
+,bom,"For component RM-002, list every finished good that contains it anywhere in its current bill of materials, no matter how many levels deep. Show the finished good item number, the item description, and the fewest number of BOM levels between the component and that finished good, where a parent that uses the component directly counts as 1. Sort the result by item number.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-002')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS min_levels
+FROM up
+JOIN item i ON i.item_id = up.item_id
+WHERE i.item_type = 'FG'
+GROUP BY i.item_no, i.item_desc
+ORDER BY i.item_no"
+,join4,"For runs on shift E in May 2026 that belong to completed (CP) production orders, show each machine's mach_tag and OEE as an unrounded fraction, highest OEE first; ties broken by mach_tag.","SELECT m.mach_tag,
+       SUM(m.ideal_cycle_s * r.qty_good)::numeric
+         / NULLIF(SUM(EXTRACT(EPOCH FROM (r.end_ts - r.start_ts))), 0) AS oee
+FROM production_run r
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN shift s ON s.shift_id = r.shift_id
+JOIN production_order wo ON wo.wo_id = r.wo_id
+WHERE s.shift_cd = 'E'
+  AND wo.stat_cd = 'CP'
+  AND r.prod_dt >= DATE '2026-05-01'
+  AND r.prod_dt < DATE '2026-06-01'
+  AND r.end_ts IS NOT NULL
+GROUP BY m.mach_tag
+ORDER BY oee DESC, m.mach_tag ASC"
+,date,"Give the 3 worst unplanned downtime reasons by total hours in the past two weeks - rsn_cd, rsn_desc, how many finished events, total hours; break ties on hours by rsn_cd.","SELECT r.rsn_cd, r.rsn_desc, COUNT(*) AS events, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 3600.0 AS total_hours
+FROM downtime_event e
+JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd
+WHERE e.end_ts IS NOT NULL
+  AND r.planned_flg = false
+  AND e.start_ts > DATE '2026-06-30' - 14
+GROUP BY r.rsn_cd, r.rsn_desc
+ORDER BY total_hours DESC, r.rsn_cd
+LIMIT 3"
+,subquery,"What goes into FG-006 right now? List comp item_no, item_desc, bom uom_cd, qty_per, base-unit qty (qty_per times to_base_factor), std_cost and ext_cost per line, biggest cost first.","SELECT c.item_no,
+       c.item_desc,
+       b.uom_cd,
+       b.qty_per,
+       b.qty_per * u.to_base_factor AS base_qty,
+       c.std_cost,
+       b.qty_per * u.to_base_factor * c.std_cost AS ext_cost
+FROM bom b
+JOIN item p ON p.item_id = b.parent_item_id
+JOIN item c ON c.item_id = b.comp_item_id
+JOIN uom u ON u.uom_cd = b.uom_cd
+WHERE p.item_no = 'FG-006'
+  AND b.eff_to IS NULL
+ORDER BY ext_cost DESC, c.item_no ASC"
+,window,"D shift, June 2026, day by day: for each production date show the total good units and the moving average of that total over the current day plus the six preceding days shown.","SELECT prod_dt, day_good,
+       AVG(day_good) OVER (ORDER BY prod_dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7
+FROM (
+  SELECT r.prod_dt, SUM(r.qty_good) AS day_good
+  FROM production_run r
+  JOIN shift s ON s.shift_id = r.shift_id
+  WHERE s.shift_cd = 'D'
+    AND r.prod_dt >= DATE '2026-06-01'
+    AND r.prod_dt <= DATE '2026-06-30'
+  GROUP BY r.prod_dt
+) d
+ORDER BY prod_dt"
+,subquery,"Ignoring deleted items, which items have a standard cost above the average standard cost of all items with the same item_type? Show item_no, item_desc, item_type and std_cost.","SELECT i.item_no, i.item_desc, i.item_type, i.std_cost
+FROM item i
+WHERE i.del_flg = false
+  AND i.std_cost > (SELECT AVG(j.std_cost)
+                    FROM item j
+                    WHERE j.item_type = i.item_type
+                      AND j.del_flg = false)"
+,bom,"Walk the where-used links upward from component RM-007 through the current bill of materials and report every finished good reached: its item_no, item_desc, and the shortest BOM path length to it, counting a direct parent as level 1. Sort by item_no.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-007')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS min_levels
+FROM up
+JOIN item i ON i.item_id = up.item_id
+WHERE i.item_type = 'FG'
+GROUP BY i.item_no, i.item_desc
+ORDER BY i.item_no"
+,terms,"Top unplanned reason by downtime hours over the last 30d: return rsn_cd, rsn_desc, hours and event count; ties broken by the lower code.","SELECT de.rsn_cd,
+       dr.rsn_desc,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours,
+       COUNT(*) AS events
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+WHERE dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 30
+GROUP BY de.rsn_cd, dr.rsn_desc
+ORDER BY dt_hours DESC, de.rsn_cd
+LIMIT 1"
+,window,"Ivan Wong's production runs, oldest first: show prod_dt, run_id, qty_good and the running total of good units.","SELECT r.prod_dt, r.run_id, r.qty_good,
+       SUM(r.qty_good) OVER (ORDER BY r.prod_dt, r.run_id) AS running_good
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+WHERE o.full_nm = 'Ivan Wong'
+ORDER BY r.prod_dt, r.run_id"
+,bom,"where-used any depth: all parents of SA-004, current bom only. show parent item_no, item_desc, closest level (1 = direct parent), and how many bom paths run from that parent down to the component. top 5 by path count desc; ties broken by item_no asc.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'SA-004')
+      AND b.eff_to IS NULL
+    UNION ALL
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS closest_level, COUNT(*) AS path_cnt
+FROM up
+JOIN item i ON i.item_id = up.item_id
+GROUP BY i.item_no, i.item_desc
+ORDER BY path_cnt DESC, i.item_no
+LIMIT 5"
+,join2,Give me plant_cd with the total base-unit stock on hand for each plant in region EMEA; only count lots that are not on QA hold and not past their expiry date.,"SELECT p.plant_cd, SUM(l.qty_on_hand * u.to_base_factor) AS total_base_qty FROM inv_lot l JOIN plant p ON p.plant_id = l.plant_id JOIN uom u ON u.uom_cd = l.uom_cd WHERE l.qa_hold_flg = false AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30') AND p.region = 'EMEA' GROUP BY p.plant_cd ORDER BY p.plant_cd"
+,join4,"At plant DE1, show each operator's full name, badge number and scrap rate as an unrounded fraction for runs in the last 14 days, highest scrap rate first; ties broken by full name.","SELECT o.full_nm,
+       o.badge_no,
+       SUM(r.qty_scrap)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap), 0) AS scrap_rate
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'DE1'
+  AND r.prod_dt > DATE '2026-06-30' - 14
+GROUP BY o.full_nm, o.badge_no
+ORDER BY scrap_rate DESC, o.full_nm ASC"
+,date,"Unplanned stops only, finished events only, window = last 14 days: return the 3 reasons with the largest total hours. Show rsn_cd, rsn_desc, event count and total hours; equal hours sort by rsn_cd.","SELECT r.rsn_cd, r.rsn_desc, COUNT(*) AS events, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 3600.0 AS total_hours
+FROM downtime_event e
+JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd
+WHERE e.end_ts IS NOT NULL
+  AND r.planned_flg = false
+  AND e.start_ts > DATE '2026-06-30' - 14
+GROUP BY r.rsn_cd, r.rsn_desc
+ORDER BY total_hours DESC, r.rsn_cd
+LIMIT 3"
+,having,"List customers where revenue on cancelled orders exceeds revenue on open orders — show name, open order value, cancelled order value, highest cancelled value at the top.","SELECT c.cust_nm,
+       SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END) AS open_value,
+       SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END) AS cancelled_value
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id
+JOIN sales_order_line l ON l.so_id = so.so_id
+GROUP BY c.cust_id, c.cust_nm
+HAVING SUM(CASE WHEN so.stat_cd = 'X' THEN l.qty * l.unit_price ELSE 0 END)
+     > SUM(CASE WHEN so.stat_cd = 'O' THEN l.qty * l.unit_price ELSE 0 END)
+ORDER BY cancelled_value DESC"
+,date,"For plant 'MY1', total the hours and count the finished events of reason 'BRK' grouped by month (YYYY-MM) over this year so far; sort by month.","SELECT to_char(date_trunc('month', e.start_ts), 'YYYY-MM') AS month, COUNT(*) AS events, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 3600.0 AS downtime_hours
+FROM downtime_event e
+JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd
+JOIN machine m ON m.mach_id = e.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE e.end_ts IS NOT NULL
+  AND e.start_ts >= DATE '2026-01-01'
+  AND e.start_ts < DATE '2026-07-01'
+  AND r.rsn_cd = 'BRK'
+  AND p.plant_cd = 'MY1'
+GROUP BY date_trunc('month', e.start_ts)
+ORDER BY month"
+,window,"Walk through Ivan Tan's runs in date order (same-day runs by run id) and accumulate good quantity; columns prod_dt, run_id, qty_good, running_good.","SELECT r.prod_dt, r.run_id, r.qty_good,
+       SUM(r.qty_good) OVER (ORDER BY r.prod_dt, r.run_id) AS running_good
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+WHERE o.full_nm = 'Ivan Tan'
+ORDER BY r.prod_dt, r.run_id"
+,unanswerable,"What is the ship-to delivery address for each sales_order, and which shipping warehouse will fulfill it?",CANNOT_ANSWER
+,unanswerable,"List every customer with their contact person's name, email address and phone number so we can chase the open sales orders.",CANNOT_ANSWER
+,terms,"In plant SG1, show mach_tag and total unplanned downtime hours for each machine that had unplanned downtime over the last 30 days; highest hours first.","SELECT m.mach_tag,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+JOIN machine m ON m.mach_id = de.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'SG1'
+  AND dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 30
+GROUP BY m.mach_id, m.mach_tag
+ORDER BY dt_hours DESC"
+,subquery,"For every base unit of measure, name the item with the largest on-hand available quantity converted to base units (no QA holds, no expired lots). Columns: base_uom, item_no, item_desc, avail_qty; ties broken by item_no ascending.","WITH stock AS (
+    SELECT l.item_id,
+           SUM(l.qty_on_hand * u.to_base_factor) AS avail_qty
+    FROM inv_lot l
+    JOIN uom u ON u.uom_cd = l.uom_cd
+    WHERE l.qa_hold_flg = false
+      AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30')
+    GROUP BY l.item_id
+),
+ranked AS (
+    SELECT i.base_uom,
+           i.item_no,
+           i.item_desc,
+           s.avail_qty,
+           ROW_NUMBER() OVER (PARTITION BY i.base_uom
+                              ORDER BY s.avail_qty DESC, i.item_no ASC) AS rn
+    FROM stock s
+    JOIN item i ON i.item_id = s.item_id
+)
+SELECT base_uom, item_no, item_desc, avail_qty
+FROM ranked
+WHERE rn = 1"
+,window,"EMEA plants, active operators only: plant_cd, full_nm, hire_dt and the gap in days from the prior hire at that plant (the first hire has no gap).","SELECT p.plant_cd, o.full_nm, o.hire_dt,
+       o.hire_dt - LAG(o.hire_dt) OVER (PARTITION BY p.plant_id ORDER BY o.hire_dt, o.full_nm) AS days_since_prev
+FROM operator o
+JOIN plant p ON p.plant_id = o.plant_id
+WHERE p.region = 'EMEA'
+  AND o.term_dt IS NULL
+ORDER BY p.plant_cd, o.hire_dt, o.full_nm"
+,unanswerable,"Show the customer's own PO reference number next to our so_no for all open sales orders, like on their order confirmations.",CANNOT_ANSWER
+,nulls,"Which NOP downtime events are not closed yet (end_ts missing)? List the five earliest with dt_id, mach_tag, rsn_desc, start_ts and full_nm of the reporter (null if unknown); tie-break on dt_id.","SELECT e.dt_id, m.mach_tag, r.rsn_desc, e.start_ts, o.full_nm AS reported_by FROM downtime_event e JOIN machine m ON m.mach_id = e.mach_id JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd LEFT JOIN operator o ON o.op_id = e.rpt_by WHERE e.end_ts IS NULL AND e.rsn_cd = 'NOP' ORDER BY e.start_ts, e.dt_id LIMIT 5"
+,bom,"Which finished goods contain RM-015 somewhere in their current BOM tree, at any depth? Return FG item_no, item_desc, and the minimum number of BOM hops from the component up to the FG (direct parent = 1 hop). Order by item_no.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-015')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS min_levels
+FROM up
+JOIN item i ON i.item_id = up.item_id
+WHERE i.item_type = 'FG'
+GROUP BY i.item_no, i.item_desc
+ORDER BY i.item_no"
+,window,"At plant MY1, which three operators have the highest total good quantity on each shift? Show shift code, operator name and total good quantity, and include ties.","SELECT shift_cd, full_nm, total_good
+FROM (
+  SELECT s.shift_cd, o.full_nm, SUM(r.qty_good) AS total_good,
+         DENSE_RANK() OVER (PARTITION BY s.shift_cd ORDER BY SUM(r.qty_good) DESC) AS rnk
+  FROM production_run r
+  JOIN operator o ON o.op_id = r.op_id
+  JOIN shift s ON s.shift_id = r.shift_id
+  JOIN machine m ON m.mach_id = r.mach_id
+  JOIN work_center w ON w.wc_id = m.wc_id
+  JOIN plant p ON p.plant_id = w.plant_id
+  WHERE p.plant_cd = 'MY1'
+  GROUP BY s.shift_cd, o.full_nm
+) t
+WHERE rnk <= 3
+ORDER BY shift_cd, total_good DESC, full_nm"
+,date,"Which reasons caused the most unplanned downtime over the last 14 days? List the top 3 reasons with rsn_cd, rsn_desc, the number of finished downtime events and the total downtime hours; if two reasons tie on hours, order them by rsn_cd ascending.","SELECT r.rsn_cd, r.rsn_desc, COUNT(*) AS events, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 3600.0 AS total_hours
+FROM downtime_event e
+JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd
+WHERE e.end_ts IS NOT NULL
+  AND r.planned_flg = false
+  AND e.start_ts > DATE '2026-06-30' - 14
+GROUP BY r.rsn_cd, r.rsn_desc
+ORDER BY total_hours DESC, r.rsn_cd
+LIMIT 3"
+,date,"Monthly breakdown of finished 'QLT' downtime at plant 'DE1' for 2026 to date: month as YYYY-MM, event count and total hours, grouped by month, oldest month first.","SELECT to_char(date_trunc('month', e.start_ts), 'YYYY-MM') AS month, COUNT(*) AS events, SUM(EXTRACT(EPOCH FROM (e.end_ts - e.start_ts))) / 3600.0 AS downtime_hours
+FROM downtime_event e
+JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd
+JOIN machine m ON m.mach_id = e.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE e.end_ts IS NOT NULL
+  AND e.start_ts >= DATE '2026-01-01'
+  AND e.start_ts < DATE '2026-07-01'
+  AND r.rsn_cd = 'QLT'
+  AND p.plant_cd = 'DE1'
+GROUP BY date_trunc('month', e.start_ts)
+ORDER BY month"
+,join4,"For finished goods run on PAINT machines in June 2026, show each shift's code and first pass yield as a fraction, lowest FPY first; ties broken by shift code.","SELECT s.shift_cd,
+       SUM(r.qty_good)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap + r.qty_rework), 0) AS fpy
+FROM production_run r
+JOIN shift s ON s.shift_id = r.shift_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN production_order wo ON wo.wo_id = r.wo_id
+JOIN item i ON i.item_id = wo.item_id
+WHERE m.mach_type = 'PAINT'
+  AND i.item_type = 'FG'
+  AND r.prod_dt >= DATE '2026-06-01'
+  AND r.prod_dt < DATE '2026-07-01'
+GROUP BY s.shift_cd
+ORDER BY fpy ASC, s.shift_cd ASC"
+,join2,"Over the last 14 days, what was the net quantity change for each FG item across all lot transactions? Show item number, item description and the net quantity.","SELECT i.item_no, i.item_desc, SUM(t.qty) AS net_qty FROM inv_txn t JOIN inv_lot l ON l.lot_id = t.lot_id JOIN item i ON i.item_id = l.item_id WHERE i.item_type = 'FG' AND t.txn_ts::date > DATE '2026-06-30' - 14 GROUP BY i.item_id, i.item_no, i.item_desc ORDER BY net_qty DESC, i.item_no"
+,terms,"Which unplanned downtime reason racked up the most hours in the last 14 days? Show rsn_cd, rsn_desc, the hours lost and the number of events. If two reasons tie on hours, pick the smaller rsn_cd.","SELECT de.rsn_cd,
+       dr.rsn_desc,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours,
+       COUNT(*) AS events
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+WHERE dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 14
+GROUP BY de.rsn_cd, dr.rsn_desc
+ORDER BY dt_hours DESC, de.rsn_cd
+LIMIT 1"
+,window,"List every run worked by Lena Ismail with the cumulative sum of good units so far: production date, run id, good qty, running total.","SELECT r.prod_dt, r.run_id, r.qty_good,
+       SUM(r.qty_good) OVER (ORDER BY r.prod_dt, r.run_id) AS running_good
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+WHERE o.full_nm = 'Lena Ismail'
+ORDER BY r.prod_dt, r.run_id"
+,window,"SG1 — top 3 operators per shift by total good units; columns shift_cd, full_nm, total_good; ties at the cut-off stay in.","SELECT shift_cd, full_nm, total_good
+FROM (
+  SELECT s.shift_cd, o.full_nm, SUM(r.qty_good) AS total_good,
+         DENSE_RANK() OVER (PARTITION BY s.shift_cd ORDER BY SUM(r.qty_good) DESC) AS rnk
+  FROM production_run r
+  JOIN operator o ON o.op_id = r.op_id
+  JOIN shift s ON s.shift_id = r.shift_id
+  JOIN machine m ON m.mach_id = r.mach_id
+  JOIN work_center w ON w.wc_id = m.wc_id
+  JOIN plant p ON p.plant_id = w.plant_id
+  WHERE p.plant_cd = 'SG1'
+  GROUP BY s.shift_cd, o.full_nm
+) t
+WHERE rnk <= 3
+ORDER BY shift_cd, total_good DESC, full_nm"
+,unanswerable,"How many return or complaint cases did each customer file in the last 90 days, and which items were returned?",CANNOT_ANSWER
+,join2,"List every inventory transaction booked against lot LOT-000077 with its type, quantity and timestamp, oldest first.","SELECT t.txn_type, t.qty, t.txn_ts FROM inv_txn t JOIN inv_lot l ON l.lot_id = t.lot_id WHERE l.lot_no = 'LOT-000077' ORDER BY t.txn_ts, t.txn_id"
+,bom,"which items have RM-008 anywhere beneath them in the current bom? give per parent: item_no, item_desc, shallowest depth, path count. limit 5, biggest path counts first, ties by item_no.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-008')
+      AND b.eff_to IS NULL
+    UNION ALL
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS closest_level, COUNT(*) AS path_cnt
+FROM up
+JOIN item i ON i.item_id = up.item_id
+GROUP BY i.item_no, i.item_desc
+ORDER BY path_cnt DESC, i.item_no
+LIMIT 5"
+,join4,"May 2026 rework at EMEA plants: how many rework units did each item accumulate? Output item_no, item_desc and SUM(qty_rework), biggest first, ties by item_no.","SELECT i.item_no,
+       i.item_desc,
+       SUM(r.qty_rework) AS rework_qty
+FROM production_run r
+JOIN production_order wo ON wo.wo_id = r.wo_id
+JOIN item i ON i.item_id = wo.item_id
+JOIN plant p ON p.plant_id = wo.plant_id
+WHERE p.region = 'EMEA'
+  AND r.prod_dt >= DATE '2026-05-01'
+  AND r.prod_dt < DATE '2026-06-01'
+GROUP BY i.item_no, i.item_desc
+ORDER BY rework_qty DESC, i.item_no ASC"
+,unanswerable,"For each open sales order line, how many units have actually shipped so far and how many units are still back-ordered?",CANNOT_ANSWER
+,subquery,"biggest free stock per base uom — qa_hold or expired lots don't count; show base_uom, item_no, item_desc, avail_qty, tie -> smallest item_no.","WITH stock AS (
+    SELECT l.item_id,
+           SUM(l.qty_on_hand * u.to_base_factor) AS avail_qty
+    FROM inv_lot l
+    JOIN uom u ON u.uom_cd = l.uom_cd
+    WHERE l.qa_hold_flg = false
+      AND (l.exp_dt IS NULL OR l.exp_dt >= DATE '2026-06-30')
+    GROUP BY l.item_id
+),
+ranked AS (
+    SELECT i.base_uom,
+           i.item_no,
+           i.item_desc,
+           s.avail_qty,
+           ROW_NUMBER() OVER (PARTITION BY i.base_uom
+                              ORDER BY s.avail_qty DESC, i.item_no ASC) AS rn
+    FROM stock s
+    JOIN item i ON i.item_id = s.item_id
+)
+SELECT base_uom, item_no, item_desc, avail_qty
+FROM ranked
+WHERE rn = 1"
+,having,Borneo Marine — which of their non-cancelled orders are sitting on 2 or more overdue lines? Overdue line = promised date already past (before 2026-06-30) and nothing shipped yet. Show order number and overdue line count.,"SELECT so.so_no, COUNT(*) AS overdue_lines
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd <> 'X'
+JOIN sales_order_line l ON l.so_id = so.so_id
+WHERE c.cust_nm = 'Borneo Marine'
+  AND l.ship_dt IS NULL
+  AND l.promised_dt < DATE '2026-06-30'
+GROUP BY so.so_id, so.so_no
+HAVING COUNT(*) >= 2"
+,bom,"list every parent of SA-002 at any bom depth (current bom). cols: item_no, item_desc, closest level (1 = direct), number of bom paths down to the component. keep the top 5 by path count desc, item_no asc on ties.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id, 1 AS lvl
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'SA-002')
+      AND b.eff_to IS NULL
+    UNION ALL
+    SELECT b.parent_item_id, up.lvl + 1
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT i.item_no, i.item_desc, MIN(up.lvl) AS closest_level, COUNT(*) AS path_cnt
+FROM up
+JOIN item i ON i.item_id = up.item_id
+GROUP BY i.item_no, i.item_desc
+ORDER BY path_cnt DESC, i.item_no
+LIMIT 5"
+,subquery,"items priced over their type's mean std_cost (skip del_flg rows) — print item_no, item_desc, item_type, std_cost.","SELECT i.item_no, i.item_desc, i.item_type, i.std_cost
+FROM item i
+WHERE i.del_flg = false
+  AND i.std_cost > (SELECT AVG(j.std_cost)
+                    FROM item j
+                    WHERE j.item_type = i.item_type
+                      AND j.del_flg = false)"
+,date,"For every shift, count the downtime events reported last month (May 2026) by current operators whose default shift that is. Show shift_cd, start_tm, end_tm and the event count; shifts with no such events must appear with a count of 0; order by shift_cd.","SELECT s.shift_cd, s.start_tm, s.end_tm, COUNT(e.dt_id) AS events
+FROM shift s
+LEFT JOIN operator o ON o.default_shift_id = s.shift_id AND o.term_dt IS NULL
+LEFT JOIN downtime_event e ON e.rpt_by = o.op_id AND e.start_ts >= DATE '2026-05-01' AND e.start_ts < DATE '2026-06-01'
+GROUP BY s.shift_cd, s.start_tm, s.end_tm
+ORDER BY s.shift_cd"
+,nulls,"Still-down events of reason MAT: dt_id, mach_tag, rsn_desc, start_ts, reporter full_nm - events with no reporter stay in the list. Oldest five, ties broken by dt_id.","SELECT e.dt_id, m.mach_tag, r.rsn_desc, e.start_ts, o.full_nm AS reported_by FROM downtime_event e JOIN machine m ON m.mach_id = e.mach_id JOIN downtime_reason r ON r.rsn_cd = e.rsn_cd LEFT JOIN operator o ON o.op_id = e.rpt_by WHERE e.end_ts IS NULL AND e.rsn_cd = 'MAT' ORDER BY e.start_ts, e.dt_id LIMIT 5"
+,terms,"Which PAINT machines currently have an open unplanned downtime event? Print mach_tag, the reason description and when the event started, ordered by start_ts ascending.","SELECT m.mach_tag,
+       dr.rsn_desc,
+       de.start_ts
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+JOIN machine m ON m.mach_id = de.mach_id
+WHERE de.end_ts IS NULL
+  AND dr.planned_flg = false
+  AND m.mach_type = 'PAINT'
+ORDER BY de.start_ts"
+,window,"For the DE1 plant, list the three best-producing operators on every shift, showing shift code, name and summed good quantity; operators tied at the cut-off are all kept.","SELECT shift_cd, full_nm, total_good
+FROM (
+  SELECT s.shift_cd, o.full_nm, SUM(r.qty_good) AS total_good,
+         DENSE_RANK() OVER (PARTITION BY s.shift_cd ORDER BY SUM(r.qty_good) DESC) AS rnk
+  FROM production_run r
+  JOIN operator o ON o.op_id = r.op_id
+  JOIN shift s ON s.shift_id = r.shift_id
+  JOIN machine m ON m.mach_id = r.mach_id
+  JOIN work_center w ON w.wc_id = m.wc_id
+  JOIN plant p ON p.plant_id = w.plant_id
+  WHERE p.plant_cd = 'DE1'
+  GROUP BY s.shift_cd, o.full_nm
+) t
+WHERE rnk <= 3
+ORDER BY shift_cd, total_good DESC, full_nm"
+,join2,"For each lot that has had material issued to production, show the lot number, its on-hand quantity and the sum of its issue transaction quantities (issues are stored negative).","SELECT l.lot_no, l.qty_on_hand, SUM(t.qty) AS issue_qty FROM inv_lot l JOIN inv_txn t ON t.lot_id = l.lot_id WHERE t.txn_type = 'ISS' GROUP BY l.lot_id, l.lot_no, l.qty_on_hand"
+,nulls,"For each non-deleted machine of the SG1 plant, total minutes of unplanned (planned_flg = false) completed downtime events started within the last 14 days; machines without such downtime appear with 0 minutes. Output mach_tag and down_min, ordered by down_min descending then mach_tag.","SELECT m.mach_tag, COALESCE(SUM(EXTRACT(EPOCH FROM (ev.end_ts - ev.start_ts)))::numeric / 60, 0) AS down_min FROM machine m JOIN work_center w ON w.wc_id = m.wc_id JOIN plant p ON p.plant_id = w.plant_id LEFT JOIN (SELECT de.mach_id, de.start_ts, de.end_ts FROM downtime_event de JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd WHERE dr.planned_flg = false AND de.end_ts IS NOT NULL AND de.start_ts > DATE '2026-06-30' - 14) ev ON ev.mach_id = m.mach_id WHERE p.plant_cd = 'SG1' AND m.del_flg = false GROUP BY m.mach_tag ORDER BY down_min DESC, m.mach_tag"
+,subquery,"Break down the current BOM (eff_to IS NULL) of finished good FG-003: for each line show the component item_no, item_desc, the BOM uom_cd, qty_per, that quantity converted to base units, the component's std_cost, and the line cost (base qty times std_cost). Sort by line cost descending, then component item_no.","SELECT c.item_no,
+       c.item_desc,
+       b.uom_cd,
+       b.qty_per,
+       b.qty_per * u.to_base_factor AS base_qty,
+       c.std_cost,
+       b.qty_per * u.to_base_factor * c.std_cost AS ext_cost
+FROM bom b
+JOIN item p ON p.item_id = b.parent_item_id
+JOIN item c ON c.item_id = b.comp_item_id
+JOIN uom u ON u.uom_cd = b.uom_cd
+WHERE p.item_no = 'FG-003'
+  AND b.eff_to IS NULL
+ORDER BY ext_cost DESC, c.item_no ASC"
+,join2,"Which lots have had production issues booked against them? Show each lot number, what is on hand, and the summed issue qty per lot.","SELECT l.lot_no, l.qty_on_hand, SUM(t.qty) AS issue_qty FROM inv_lot l JOIN inv_txn t ON t.lot_id = l.lot_id WHERE t.txn_type = 'ISS' GROUP BY l.lot_id, l.lot_no, l.qty_on_hand"
+,bom,"A planner asks which work centers are involved in building anything that contains the component RM-006. Take all parents of RM-006 at any level of the current BOM (parents only, not the component itself) and find the routing operations defined for them. Show the work center code, the work center description, the plant name, and how many distinct parents are routed through that work center. Order by the parent count from high to low, then by work center code ascending.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-006')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT w.wc_cd, w.wc_desc, p.plant_nm, COUNT(DISTINCT up.item_id) AS parent_cnt
+FROM up
+JOIN routing_op r ON r.item_id = up.item_id
+JOIN work_center w ON w.wc_id = r.wc_id
+JOIN plant p ON p.plant_id = w.plant_id
+GROUP BY w.wc_id, w.wc_cd, w.wc_desc, p.plant_nm
+ORDER BY parent_cnt DESC, w.wc_cd"
+,join4,"June 2026, PRESS machines, FG items only: compute first pass yield per shift (good over good + scrap + rework). Output shift code and the unrounded fraction, ascending, ties by shift code.","SELECT s.shift_cd,
+       SUM(r.qty_good)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap + r.qty_rework), 0) AS fpy
+FROM production_run r
+JOIN shift s ON s.shift_id = r.shift_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN production_order wo ON wo.wo_id = r.wo_id
+JOIN item i ON i.item_id = wo.item_id
+WHERE m.mach_type = 'PRESS'
+  AND i.item_type = 'FG'
+  AND r.prod_dt >= DATE '2026-06-01'
+  AND r.prod_dt < DATE '2026-07-01'
+GROUP BY s.shift_cd
+ORDER BY fpy ASC, s.shift_cd ASC"
+,terms,"How much unplanned downtime (in hours) did each machine in plant DE1 lose in the last 7 days? Output mach_tag and the hours, sorted descending.","SELECT m.mach_tag,
+       SUM(EXTRACT(EPOCH FROM (de.end_ts - de.start_ts))) / 3600.0 AS dt_hours
+FROM downtime_event de
+JOIN downtime_reason dr ON dr.rsn_cd = de.rsn_cd
+JOIN machine m ON m.mach_id = de.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'DE1'
+  AND dr.planned_flg = false
+  AND de.end_ts IS NOT NULL
+  AND CAST(de.start_ts AS date) > DATE '2026-06-30' - 7
+GROUP BY m.mach_id, m.mach_tag
+ORDER BY dt_hours DESC"
+,bom,"Roll the where-used tree of RM-003 up to every parent at any level of the current BOM and list each work center that has at least one routing operation for one of those parents. Columns: wc_cd, wc_desc, plant_nm, and the count of distinct parents routed there. Sort by the count descending, then wc_cd ascending.","WITH RECURSIVE up AS (
+    SELECT b.parent_item_id AS item_id
+    FROM bom b
+    WHERE b.comp_item_id = (SELECT item_id FROM item WHERE item_no = 'RM-003')
+      AND b.eff_to IS NULL
+    UNION
+    SELECT b.parent_item_id
+    FROM bom b
+    JOIN up ON b.comp_item_id = up.item_id
+    WHERE b.eff_to IS NULL
+)
+SELECT w.wc_cd, w.wc_desc, p.plant_nm, COUNT(DISTINCT up.item_id) AS parent_cnt
+FROM up
+JOIN routing_op r ON r.item_id = up.item_id
+JOIN work_center w ON w.wc_id = r.wc_id
+JOIN plant p ON p.plant_id = w.plant_id
+GROUP BY w.wc_id, w.wc_cd, w.wc_desc, p.plant_nm
+ORDER BY parent_cnt DESC, w.wc_cd"
+,join2,"Lot LOT-000548 txn log: show txn_type, qty and txn_ts for every transaction on that lot.","SELECT t.txn_type, t.qty, t.txn_ts FROM inv_txn t JOIN inv_lot l ON l.lot_id = t.lot_id WHERE l.lot_no = 'LOT-000548' ORDER BY t.txn_ts, t.txn_id"
+,join2,"Per lot with ISS transactions, give lot_no, qty_on_hand and the total of the issue quantities.","SELECT l.lot_no, l.qty_on_hand, SUM(t.qty) AS issue_qty FROM inv_lot l JOIN inv_txn t ON t.lot_id = l.lot_id WHERE t.txn_type = 'ISS' GROUP BY l.lot_id, l.lot_no, l.qty_on_hand"
+,unanswerable,"Who is the sales rep or account manager responsible for each customer, and how much revenue did each rep book this month?",CANNOT_ANSWER
+,nulls,"List every downtime reason with its code and description together with the number of downtime events that started in June 2026; reasons with no events that month must still appear with a count of 0. Show rsn_cd, rsn_desc and event_cnt, sorted by event_cnt descending, ties broken by rsn_cd ascending.","SELECT r.rsn_cd, r.rsn_desc, COUNT(e.dt_id) AS event_cnt FROM downtime_reason r LEFT JOIN downtime_event e ON e.rsn_cd = r.rsn_cd AND e.start_ts >= DATE '2026-06-01' AND e.start_ts < DATE '2026-07-01' GROUP BY r.rsn_cd, r.rsn_desc ORDER BY event_cnt DESC, r.rsn_cd"
+,join2,"Show the full movement history of lot LOT-000573: txn_type, qty, txn_ts per row.","SELECT t.txn_type, t.qty, t.txn_ts FROM inv_txn t JOIN inv_lot l ON l.lot_id = t.lot_id WHERE l.lot_no = 'LOT-000573' ORDER BY t.txn_ts, t.txn_id"
+,join4,"Plant MY1 floor report, past 14 days: scrap rate per operator - output full_nm, badge_no and the scrap fraction, worst first, ties by full_nm.","SELECT o.full_nm,
+       o.badge_no,
+       SUM(r.qty_scrap)::numeric / NULLIF(SUM(r.qty_good + r.qty_scrap), 0) AS scrap_rate
+FROM production_run r
+JOIN operator o ON o.op_id = r.op_id
+JOIN machine m ON m.mach_id = r.mach_id
+JOIN work_center wc ON wc.wc_id = m.wc_id
+JOIN plant p ON p.plant_id = wc.plant_id
+WHERE p.plant_cd = 'MY1'
+  AND r.prod_dt > DATE '2026-06-30' - 14
+GROUP BY o.full_nm, o.badge_no
+ORDER BY scrap_rate DESC, o.full_nm ASC"
+,having,"For customers located in Thailand, calculate the fraction of their shipped order lines that were shipped on time, meaning the ship date is not later than the promised date. Only consider customers with at least five shipped lines, and report those whose on-time rate is under 50%. Show the customer name, the number of shipped lines, and the unrounded on-time rate, worst rate first.","SELECT c.cust_nm,
+       COUNT(*) AS shipped_lines,
+       SUM(CASE WHEN l.ship_dt <= l.promised_dt THEN 1 ELSE 0 END)::numeric / COUNT(*) AS on_time_rate
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id
+JOIN sales_order_line l ON l.so_id = so.so_id
+WHERE c.country = 'Thailand'
+  AND l.ship_dt IS NOT NULL
+GROUP BY c.cust_id, c.cust_nm
+HAVING COUNT(*) >= 5
+   AND SUM(CASE WHEN l.ship_dt <= l.promised_dt THEN 1 ELSE 0 END)::numeric / COUNT(*) < 0.5
+ORDER BY on_time_rate"
+,having,"C-tier customers holding 3 or more open orders — show customer name, country, and number of open orders. Give the top 5 by order count; if counts tie, order alphabetically by name.","SELECT c.cust_nm, c.country, COUNT(*) AS open_orders
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd = 'O'
+WHERE c.tier = 'C'
+GROUP BY c.cust_id, c.cust_nm, c.country
+HAVING COUNT(*) >= 3
+ORDER BY open_orders DESC, c.cust_nm
+LIMIT 5"
+,unanswerable,"Which individual sales_order_line rows are on hold or cancelled on their own, regardless of the sales_order header stat_cd?",CANNOT_ANSWER
+,unanswerable,"What currency is each sales_order priced in, and what is the total open order value converted to USD?",CANNOT_ANSWER
+,having,"Top five A-tier customers by open order count (3 or more), showing name, country, count; ties go to the alphabetically first name.","SELECT c.cust_nm, c.country, COUNT(*) AS open_orders
+FROM customer c
+JOIN sales_order so ON so.cust_id = c.cust_id AND so.stat_cd = 'O'
+WHERE c.tier = 'A'
+GROUP BY c.cust_id, c.cust_nm, c.country
+HAVING COUNT(*) >= 3
+ORDER BY open_orders DESC, c.cust_nm
+LIMIT 5"
+,subquery,"Find every non-deleted item whose std_cost exceeds the type-level average std_cost; output item_no, item_desc, item_type, std_cost.","SELECT i.item_no, i.item_desc, i.item_type, i.std_cost
+FROM item i
+WHERE i.del_flg = false
+  AND i.std_cost > (SELECT AVG(j.std_cost)
+                    FROM item j
+                    WHERE j.item_type = i.item_type
+                      AND j.del_flg = false)"

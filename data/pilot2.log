@@ -1,0 +1,18 @@
+No --baseline given: every category gets the same share.
+filter: 9/9  tokens {'prompt_tokens': 7873, 'completion_tokens': 12340}
+join2: 9/9  tokens {'prompt_tokens': 17405, 'completion_tokens': 29170}
+join4: 0/9  tokens {'prompt_tokens': 18869, 'completion_tokens': 37747}
+join4: 9/9  tokens {'prompt_tokens': 29313, 'completion_tokens': 56182}
+having: 9/9  tokens {'prompt_tokens': 37582, 'completion_tokens': 70953}
+date: 3/9  tokens {'prompt_tokens': 40780, 'completion_tokens': 82997}
+date: 9/9  tokens {'prompt_tokens': 51336, 'completion_tokens': 99353}
+subquery: 9/9  tokens {'prompt_tokens': 60306, 'completion_tokens': 117371}
+window: 9/9  tokens {'prompt_tokens': 70822, 'completion_tokens': 142862}
+bom: 9/9  tokens {'prompt_tokens': 83932, 'completion_tokens': 185865}
+terms: 9/9  tokens {'prompt_tokens': 95194, 'completion_tokens': 212680}
+nulls: 9/9  tokens {'prompt_tokens': 105753, 'completion_tokens': 230460}
+unanswerable: 9/9  tokens {'prompt_tokens': 107083, 'completion_tokens': 233566}
+train 89, val 10
+new pairs 99, tokens {'prompt_tokens': 107083, 'completion_tokens': 233566}
+38 query shapes, 62 minutes
+about 3441 tokens per pair, so 4000 pairs need about 13.8 million tokens

@@ -1,0 +1,79 @@
+{
+ "name": "teacher-smoke",
+ "set": "dev",
+ "prompt": "deploy",
+ "results": [
+  {
+   "id": "dev-001",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 3.03,
+   "question": "List the tag and install date of every machine that is currently under maintenance.",
+   "reply": "```sql\nSELECT mach_tag, install_dt FROM machine WHERE stat_cd = 'M' AND del_flg = false;\n```"
+  },
+  {
+   "id": "dev-002",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 2.14,
+   "question": "Show the badge number and name of current operators with skill level 5.",
+   "reply": "SELECT badge_no, full_nm\nFROM operator\nWHERE skill_lvl = 5\n  AND term_dt IS NULL;"
+  },
+  {
+   "id": "dev-003",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 2.05,
+   "question": "Which customers are based in Germany? Give their names.",
+   "reply": "SELECT cust_nm\nFROM customer\nWHERE country = 'Germany';"
+  },
+  {
+   "id": "dev-004",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.91,
+   "question": "List the item number and description of all finished goods.",
+   "reply": "SELECT item_no, item_desc\nFROM item\nWHERE item_type = 'FG'\n  AND del_flg = false;"
+  },
+  {
+   "id": "dev-005",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.63,
+   "question": "What are the order numbers of sales orders that are on hold?",
+   "reply": "SELECT so_no\nFROM sales_order\nWHERE stat_cd = 'H';"
+  },
+  {
+   "id": "dev-006",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 1.55,
+   "question": "List the names of suppliers rated A.",
+   "reply": "SELECT sup_nm FROM supplier WHERE rating = 'A';"
+  },
+  {
+   "id": "dev-007",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 2.41,
+   "question": "Show the work order number and planned quantity for completed production orders with priority 1.",
+   "reply": "SELECT wo_no, qty_plan FROM production_order WHERE stat_cd = 'CP' AND priority = 1"
+  },
+  {
+   "id": "dev-008",
+   "category": "filter",
+   "correct": true,
+   "error": null,
+   "seconds": 2.29,
+   "question": "How many purchase orders are still open?",
+   "reply": "SELECT COUNT(*) FROM purchase_order WHERE stat_cd = 'O';"
+  }
+ ]
+}
