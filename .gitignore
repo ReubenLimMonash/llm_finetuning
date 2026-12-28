@@ -4,5 +4,6 @@ __pycache__/
 train/out/
 export/out/
 *.litertlm
+*.xnnpack_cache
 reports/gold-*.json
 reports/broken-*.json
